@@ -726,7 +726,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button id="inspectRoundFlagBtn" type="button" class="btn-pill text-[11.5px]" title="Inspect active flag profile">Inspect Flag</button>
+              <button id="inspectRoundFlagBtn" type="button" class="btn-pill text-[11.5px]" title="Inspect flag composition or profile">Inspect Flag</button>
               <button id="areaScaleBtn" type="button" class="btn-pill font-mono-num" style="color: var(--accent);" title="Hoist Area Scale (100 cm² x multiplier)">x1</button>
               <button id="newRoundBtn" type="button" class="btn-pill primary" title="Start a fresh round">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -761,7 +761,7 @@
                   <div id="compareLeftOriginText" class="text-[clamp(10px,1.25vw,11px)] truncate" style="color: var(--text-muted);">Vexillological Profile</div>
                 </div>
                 <svg id="compareLeftPieSvg" class="vex-pie-svg" viewBox="0 0 760 410" role="img" aria-label="Left country flag pie chart"></svg>
-                <div class="pie-profile-note flex flex-col gap-1 text-left">
+                <div class="pie-profile-note compare-pie-profile-note flex flex-col gap-1 text-left">
                   <p id="compareLeftFlavorText" class="text-[clamp(10.5px,1.4vw,12px)] leading-snug" style="color: var(--text);"></p>
                   <p id="compareLeftSymbolismText" class="hidden text-[clamp(10px,1.3vw,11px)] leading-snug pt-1" style="color: var(--text-muted); border-top: 1px dashed var(--border);"></p>
                 </div>
@@ -777,7 +777,7 @@
                   <div id="compareRightOriginText" class="text-[clamp(10px,1.25vw,11px)] truncate" style="color: var(--text-muted);">Vexillological Profile</div>
                 </div>
                 <svg id="compareRightPieSvg" class="vex-pie-svg" viewBox="0 0 760 410" role="img" aria-label="Right country flag pie chart"></svg>
-                <div class="pie-profile-note flex flex-col gap-1 text-left">
+                <div class="pie-profile-note compare-pie-profile-note flex flex-col gap-1 text-left">
                   <p id="compareRightFlavorText" class="text-[clamp(10.5px,1.4vw,12px)] leading-snug" style="color: var(--text);"></p>
                   <p id="compareRightSymbolismText" class="hidden text-[clamp(10px,1.3vw,11px)] leading-snug pt-1" style="color: var(--text-muted); border-top: 1px dashed var(--border);"></p>
                 </div>
@@ -892,6 +892,11 @@
           <button id="backToGameBtn" type="button" class="btn-pill primary">Back to Puzzle</button>
         </div>
 
+        <div id="atlasSpoilerNotice" class="hidden text-[12px] px-3 py-2 rounded-xl flex items-center justify-between gap-2" style="background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);">
+          <span>Active round remains spoiler-free until answered — browse the A–Z Atlas freely or return to solve the chart.</span>
+          <button type="button" class="btn-pill text-[11px] shrink-0" onclick="closeAtlasView()">Return</button>
+        </div>
+
         <div class="flex flex-col sm:flex-row gap-2">
           <input
             id="atlasSearchInput"
@@ -975,6 +980,7 @@
       <div class="flex flex-col gap-1.5">
         <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-soft);">Difficulty &amp; Modes</span>
         <button id="drawerHardModeBtn" type="button" class="btn-pill justify-start" data-menu-action="toggle-hard">Hard Mode: Off</button>
+        <button id="drawerPuristModeBtn" type="button" class="btn-pill justify-start" data-menu-action="toggle-purist">Purist / Blind Chart: Off</button>
         <button type="button" class="btn-pill justify-start" data-menu-action="mode-mcq">Choice Puzzle (2&times;2)</button>
         <button type="button" class="btn-pill justify-start" data-menu-action="mode-type">Type Guess</button>
         <button type="button" class="btn-pill justify-start" data-menu-action="mode-compare">Compare Two Pies</button>
@@ -1082,6 +1088,25 @@
     </div>
   </div>
 
+  <!-- Zero-Spoiler Formulation & Tincture Inspector Modal (Active Unanswered Round) -->
+  <div id="formulationInspectorModal" class="hidden fixed inset-0 z-50 p-3 flex items-center justify-center" style="background: rgba(0, 0, 0, 0.68);" onclick="if(event.target===this) closeFormulationInspectorModal()">
+    <div class="panel w-full max-w-lg max-h-[88dvh] overflow-y-auto p-4 flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">Spoiler-Free Guard Active</span>
+          <h3 id="inspectorTitle" class="font-display font-bold text-[18px] mt-1">Formulation &amp; Tincture Inspector</h3>
+          <p id="inspectorSubtitle" class="text-[12px]" style="color: var(--text-muted);">Identity, capital, flag illustration, and answer clues stay hidden until you answer.</p>
+        </div>
+        <button id="closeInspectorModalBtn" type="button" class="btn-icon" aria-label="Close formulation inspector">&times;</button>
+      </div>
+      <div id="inspectorBody" class="flex flex-col gap-3 text-[13px]"></div>
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button id="inspectorOpenAtlasBtn" type="button" class="btn-pill text-[11.5px]">Browse A–Z Flags Atlas</button>
+        <button id="inspectorResumeBtn" type="button" class="btn-pill primary text-[11.5px]">Back to Round</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Zero-Spoiler Template & 4-Hint Blueprint Modal -->
   <div id="templateGuideModal" class="hidden fixed inset-0 z-50 p-3 flex items-center justify-center" style="background: rgba(0, 0, 0, 0.68);" onclick="if(event.target===this) closeTemplateGuideModal()">
     <div class="panel w-full max-w-xl max-h-[88dvh] overflow-y-auto p-4 flex flex-col gap-3">
@@ -1094,9 +1119,9 @@
       </div>
 
       <div class="panel-2 p-3 flex flex-col gap-1.5 text-[12px]">
-        <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">1. Zero-Spoiler Slice &amp; Label Guardrail</div>
-        <p style="color: var(--text);">Before a round is answered, slice spotlight toasts, Last Selected Component cards, and chart labels never emit the target entity name, capital, language, currency, or identifying subtitle.</p>
-        <p style="color: var(--text-muted);">Inspection text before answering is restricted to geometry, structural role, proportion/share/metric value, and visual tincture/hex metadata. Full reveal data unlocks only after answering.</p>
+        <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">1. Zero-Spoiler Slice, Label &amp; Inspect Flag Guardrail</div>
+        <p style="color: var(--text);">Before a round is answered, Inspect Flag opens an anonymous Formulation &amp; Tincture Inspector showing only composition shares, hex swatches, and general proportions—never the target country name, capital, flag SVG, or answer details.</p>
+        <p style="color: var(--text-muted);">Full country detail unlocks only after the active round is answered or when inspecting a country directly from the A–Z Flags Atlas.</p>
       </div>
 
       <div class="panel-2 p-3 flex flex-col gap-1.5 text-[12px]">
@@ -1133,15 +1158,16 @@
       const COMPARE_COOLDOWN_WINDOW = 25;
 
       const REUSABLE_ZERO_SPOILER_TEMPLATE = Object.freeze({
-        templateVersion: "2.0-zero-spoiler",
+        templateVersion: "2.1-zero-spoiler-inspect-guard",
         canvasPolicy: "100% pure DOM SVG (document.createElementNS), zero <canvas> elements",
         antiSpoilerRule: {
           whenAnsweredFalse: [
-            "Never emit target entity name, title, capital, language, currency, or unique proper noun",
+            "Inspect Flag never reveals active target country name, capital, flag SVG, or answer details",
+            "Opens anonymous Formulation & Tincture Inspector with abstract composition shares, hex swatches, and general proportions only",
             "Slice spotlight toasts and Last Selected Component cards describe only neutral geometry, role, share/metric, and color/tincture",
             "Compare Two Pies chart headers stay neutral ('Pie Left' / 'Pie Right') until answered"
           ],
-          whenAnsweredTrue: "Full reveal metadata, symbolism, and comparison breakdown unlocked"
+          whenAnsweredTrue: "Full reveal metadata, flag SVG illustration, symbolism, and comparison breakdown unlocked"
         },
         hintCategories: [
           { id: "region", label: "1. Geography", modes: ["mcq", "type", "compare"] },
@@ -1394,7 +1420,7 @@
       // =========================================================================
       // FACTUAL CATALOG BUILDER (197 COUNTRIES WITH SLICES, MICRO-SLICES & HEX)
       // =========================================================================
-      function normalizeCountrySlices(rawPcts, hexList, countryName) {
+      function normalizeCountrySlices(rawPcts, hexList) {
         const colors = Array.isArray(hexList) && hexList.length > 0 ? hexList : ["#0284c7", "#eab308", "#dc2626"];
         const sliceDefs = [
           { role: "Primary Field", trait: "Dominant background tincture & visual anchor" },
@@ -1460,7 +1486,7 @@
           if (!key || seen.has(key)) return;
           seen.add(key);
 
-          const slices = normalizeCountrySlices(rawPcts, hexColors, name);
+          const slices = normalizeCountrySlices(rawPcts, hexColors);
           const symbolism = `Adopted in ${region} with ratio ${ratio}; capital ${capital}. Primary official/primary languages: ${languages}. Currency: ${currency}.`;
 
           list.push({
@@ -1637,7 +1663,6 @@
         const slices = Array.isArray(country.slices) ? country.slices : [];
         const microSlices = slices.filter((s) => Boolean(s.isMicro) || (Number(s.pct) || 0) < 2.0);
         const microPct = Number(microSlices.reduce((acc, s) => acc + (Number(s.pct) || 0), 0).toFixed(2));
-        const microCount = microSlices.length;
         const primaryPct = slices[0] ? Number(slices[0].pct) || 0 : 0;
         const secondaryPct = slices[1] ? Number(slices[1].pct) || 0 : 0;
         const accentPct = slices[2] ? Number(slices[2].pct) || 0 : 0;
@@ -1651,7 +1676,7 @@
         const capLen = country.capital.length;
 
         return {
-          microPct, microCount, primaryPct, secondaryPct, accentPct, emblemPct,
+          microPct, primaryPct, secondaryPct, accentPct, emblemPct,
           sliceCount, aspectRatio, colorCount, isSquareLike, isWide, nameLen, capLen
         };
       }
@@ -1667,7 +1692,6 @@
         const templates = [];
         const add = (id, topic, fn) => templates.push({ id, topic, fn });
 
-        // 1-20: Aspect Ratio & Hoist Proportions
         add("ratio_higher_1", "Hoist Ratio", (L, R, mL, mR) => {
           const w = buildNumericWinner(mL.aspectRatio, mR.aspectRatio, true, 0.01);
           return w && { winner: w, prompt: "Which flag has a taller height-to-width ratio (higher H/W)?", detail: `${L.name} (${L.ratio}) vs ${R.name} (${R.ratio})` };
@@ -1693,7 +1717,6 @@
           return w && { winner: w, prompt: "Which flag stretches wider horizontally for its hoist height?", detail: `${L.name} (${L.ratio}) vs ${R.name} (${R.ratio})` };
         });
 
-        // 21-50: Pie Slice Allocations & Micro-Details
         add("primary_pct_hi_21", "Primary Field %", (L, R, mL, mR) => {
           const w = buildNumericWinner(mL.primaryPct, mR.primaryPct, true, 0.5);
           return w && { winner: w, prompt: "Which pie chart has a larger primary field slice share?", detail: `${L.name}: ${mL.primaryPct}% vs ${R.name}: ${mR.primaryPct}%` };
@@ -1743,7 +1766,6 @@
           return w && { winner: w, prompt: "Which flag uses a more compact official hex color count?", detail: `${L.name}: ${mL.colorCount} hex colors vs ${R.name}: ${mR.colorCount} hex colors` };
         });
 
-        // 51-85: Continental Regions & Geography Facts
         add("region_africa_51", "World Region", (L, R) => {
           const lAf = L.region === "Africa";
           const rAf = R.region === "Africa";
@@ -1775,7 +1797,6 @@
           return { winner: lOc ? "LEFT" : "RIGHT", prompt: "Which country is located in Oceania?", detail: `${L.name} (${L.region}) vs ${R.name} (${R.region})` };
         });
 
-        // 86-112: Multi-Metric Vexillology & Metadata Comparisons
         const extraSpecs = [
           ["name_len_hi_86", "Country Name", (L, R, mL, mR) => buildNumericWinner(mL.nameLen, mR.nameLen, true, 1), "Which country has a longer official English catalog name?", (L, R) => `${L.name} vs ${R.name}`],
           ["name_len_lo_87", "Country Name", (L, R, mL, mR) => buildNumericWinner(mL.nameLen, mR.nameLen, false, 1), "Which country has a shorter official English catalog name?", (L, R) => `${L.name} vs ${R.name}`],
@@ -1959,6 +1980,7 @@
           surfaceMode: "dark",
           mode: "mcq",
           hardMode: false,
+          puristMode: false,
           currentIndex: 0,
           areaScale: 1,
           score: 0,
@@ -1995,6 +2017,7 @@
             theme: validTheme,
             surfaceMode: validSurfaceMode,
             hardMode: false,
+            puristMode: false,
             compareRecentQuestionIds: Array.isArray(parsed.compareRecentQuestionIds)
               ? parsed.compareRecentQuestionIds.slice(-COMPARE_COOLDOWN_WINDOW)
               : [],
@@ -2157,6 +2180,10 @@
         return `${sqCm.toFixed(1)} cm²`;
       }
 
+      function isBlindPreAnswerChart() {
+        return Boolean(state.puristMode) && !roundState.answered;
+      }
+
       function triggerSpotlightToast(slice) {
         if (!slice) return;
         const pctLabel = formatPct(slice.pct);
@@ -2171,21 +2198,25 @@
 
         const lastCard = document.getElementById("lastComponentCard");
         const lastBody = document.getElementById("lastComponentBody");
-        lastBody.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-3 h-3 rounded-full shrink-0" style="background:${slice.color}; border: 1px solid var(--border);"></span>
-              <strong class="truncate" style="color: var(--text);">${escapeHtml(slice.label)}</strong>
-              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--accent);">${tier}</span>
+        if (lastBody) {
+          lastBody.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${slice.color}; border: 1px solid var(--border);"></span>
+                <strong class="truncate" style="color: var(--text);">${escapeHtml(slice.label)}</strong>
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--accent);">${tier}</span>
+              </div>
+              <span class="font-mono-num font-bold shrink-0" style="color: var(--accent);">${pctLabel} · ${areaLabel}</span>
             </div>
-            <span class="font-mono-num font-bold shrink-0" style="color: var(--accent);">${pctLabel} · ${areaLabel}</span>
-          </div>
-          <p class="text-[11.5px] mt-1" style="color: var(--text-muted);">${escapeHtml(safeDetail)}</p>
-        `;
+            <p class="text-[11.5px] mt-1" style="color: var(--text-muted);">${escapeHtml(safeDetail)}</p>
+          `;
+        }
 
-        lastCard.classList.remove("highlighted");
-        void lastCard.offsetWidth;
-        lastCard.classList.add("highlighted");
+        if (lastCard) {
+          lastCard.classList.remove("highlighted");
+          void lastCard.offsetWidth;
+          lastCard.classList.add("highlighted");
+        }
 
         const toast = document.getElementById("spotlightToast");
         document.getElementById("spotlightSwatch").style.background = slice.color;
@@ -2199,7 +2230,7 @@
         if (spotlightTimer) clearTimeout(spotlightTimer);
         spotlightTimer = setTimeout(() => {
           toast.classList.remove("visible");
-          lastCard.classList.remove("highlighted");
+          lastCard?.classList.remove("highlighted");
         }, 4000);
       }
 
@@ -2217,13 +2248,14 @@
           svgEl.removeChild(svgEl.firstChild);
         }
 
-        const cx = 380;
+        const blindChart = isBlindPreAnswerChart();
+        const cx = blindChart ? 380 : 380;
         const cy = 205;
-        const r = compactMode ? 104 : 124;
+        const r = blindChart ? (compactMode ? 126 : 156) : (compactMode ? 104 : 124);
 
         let currentAngle = 0;
         const calloutItems = [];
-        const revealExact = roundState.answered || !state.hardMode || state.mode === "compare";
+        const revealExact = roundState.answered || (!state.hardMode && !state.puristMode) || state.mode === "compare";
 
         country.slices.forEach((slice) => {
           const rawSweep = (slice.pct / 100) * 360;
@@ -2244,21 +2276,25 @@
           path.addEventListener("click", () => triggerSpotlightToast(slice));
           svgEl.appendChild(path);
 
-          const edgePt = polarToCartesian(cx, cy, r + 4, midAngle);
-          const elbowPt = polarToCartesian(cx, cy, r + 24, midAngle);
-          const isRight = elbowPt.x >= cx;
-          const labelX = isRight ? 542 : 218;
-          const labelY = Math.max(26, Math.min(384, elbowPt.y));
+          if (!blindChart) {
+            const edgePt = polarToCartesian(cx, cy, r + 4, midAngle);
+            const elbowPt = polarToCartesian(cx, cy, r + 24, midAngle);
+            const isRight = elbowPt.x >= cx;
+            const labelX = isRight ? 542 : 218;
+            const labelY = Math.max(26, Math.min(384, elbowPt.y));
 
-          calloutItems.push({
-            slice,
-            edgePt,
-            elbowPt,
-            labelX,
-            labelY,
-            isRight
-          });
+            calloutItems.push({
+              slice,
+              edgePt,
+              elbowPt,
+              labelX,
+              labelY,
+              isRight
+            });
+          }
         });
+
+        if (blindChart) return;
 
         function layoutSide(items, anchorRight) {
           const sorted = items.slice().sort((a, b) => a.labelY - b.labelY);
@@ -2315,7 +2351,7 @@
               "font-size": "11",
               "font-weight": "600"
             });
-            subText.textContent = state.hardMode && !roundState.answered && state.mode !== "compare"
+            subText.textContent = (state.hardMode || state.puristMode) && !roundState.answered && state.mode !== "compare"
               ? `${areaLabel} · ${item.slice.role}`
               : `${pctLabel} (${areaLabel}) · ${item.slice.hex}`;
             g.appendChild(subText);
@@ -2420,6 +2456,15 @@
         }
       }
 
+      function switchGameMode(nextMode) {
+        const valid = ["mcq", "type", "compare"];
+        state.mode = valid.includes(nextMode) ? nextMode : "mcq";
+        if (document.getElementById("atlasView") && !document.getElementById("atlasView").classList.contains("hidden")) {
+          closeAtlasView();
+        }
+        loadRound(false);
+      }
+
       function renderAnswerSection() {
         const modeBadge = document.getElementById("headerModeBadge");
         const promptEl = document.getElementById("questionPrompt");
@@ -2506,13 +2551,29 @@
         }
       }
 
+      function stripCountryNameFromText(text, countryName) {
+        const raw = String(text || "");
+        const name = String(countryName || "").trim();
+        if (!name) return raw;
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`\\b${escaped}\\b`, "gi");
+        return raw.replace(re, "this flag").replace(/\s{2,}/g, " ").trim();
+      }
+
       function renderSinglePieProfile(country, revealSymbolism) {
         if (!country) return;
+        const profileBox = document.getElementById("singlePieProfileBox");
         const specsEl = document.getElementById("flagSpecsText");
         const cueEl = document.getElementById("flagCueText");
         const symEl = document.getElementById("singleSymbolismText");
 
-        // Keep specs & cue strictly spoiler-free before answering.
+        // Hide #singlePieProfileBox before answering when Hard Mode or Purist/Blind Chart is active.
+        if (profileBox) {
+          const hideBeforeAnswer = !revealSymbolism && (Boolean(state.hardMode) || Boolean(state.puristMode));
+          profileBox.classList.toggle("hidden", hideBeforeAnswer);
+          if (hideBeforeAnswer) return;
+        }
+
         const sanitizedCue = stripCountryNameFromText(country.cue, country.name);
         if (specsEl) {
           specsEl.textContent = revealSymbolism || !state.hardMode
@@ -2533,10 +2594,15 @@
 
       function renderComparePieProfiles(leftCountry, rightCountry, revealSymbolism) {
         if (!leftCountry || !rightCountry) return;
+        const hideNotesBeforeAnswer = !revealSymbolism && (Boolean(state.hardMode) || Boolean(state.puristMode));
+        document.querySelectorAll(".compare-pie-profile-note").forEach((el) => {
+          el.classList.toggle("hidden", hideNotesBeforeAnswer);
+        });
+
         document.getElementById("compareLeftSpecsPill").textContent = `Ratio ${leftCountry.ratio}`;
         document.getElementById("compareRightSpecsPill").textContent = `Ratio ${rightCountry.ratio}`;
 
-        // Never leak the country names in compare chart headers or cues prior to answering.
+        // Never leak country names in compare chart headers or cues prior to answering.
         document.getElementById("compareLeftIdentityText").textContent = revealSymbolism
           ? leftCountry.name
           : `Pie Left · ${leftCountry.region}`;
@@ -2566,15 +2632,6 @@
           leftSym.classList.add("hidden");
           rightSym.classList.add("hidden");
         }
-      }
-
-      function stripCountryNameFromText(text, countryName) {
-        const raw = String(text || "");
-        const name = String(countryName || "").trim();
-        if (!name) return raw;
-        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const re = new RegExp(`\\b${escaped}\\b`, "gi");
-        return raw.replace(re, "this flag").replace(/\s{2,}/g, " ").trim();
       }
 
       function classifyHexFamily(hex) {
@@ -2636,14 +2693,12 @@
           return `3. Tincture Cue: Palette includes ${families.slice(0, 3).join(", ")} tinctures (${target.hexColors.length} official hex codes).`;
         }
 
-        // Category 4: Structure / Mode-Tailored Elimination or Pattern Clue
         if (state.mode === "type") {
           const firstChar = target.name.charAt(0).toUpperCase();
           const letterCount = target.name.replace(/[^A-Za-z]/g, "").length;
           return `4. Structure Cue: Starts with "${firstChar}" · ${letterCount} letters · Pattern layout: ${target.pattern}.`;
         }
 
-        // In 2x2 MCQ, eliminate one wrong choice without revealing the winner
         if (!Array.isArray(roundState.eliminatedChoiceNames)) {
           roundState.eliminatedChoiceNames = [];
         }
@@ -2687,53 +2742,6 @@
         if (banner) {
           banner.textContent = state.hardMode && firstTimeInRound ? `${msg} (-5 pts Hard Mode)` : msg;
           banner.classList.remove("hidden");
-        }
-      }
-
-      function renderSinglePieProfile(country, revealSymbolism) {
-        if (!country) return;
-        const specsEl = document.getElementById("flagSpecsText");
-        const cueEl = document.getElementById("flagCueText");
-        const symEl = document.getElementById("singleSymbolismText");
-
-        if (specsEl) {
-          specsEl.textContent = revealSymbolism || !state.hardMode
-            ? `Ratio ${country.ratio} · ${country.region}`
-            : `Ratio ${country.ratio} · Hard Mode`;
-        }
-        if (cueEl) cueEl.textContent = country.cue;
-        if (symEl) {
-          if (revealSymbolism) {
-            symEl.textContent = `${country.name} — Capital: ${country.capital}. ${country.symbolism}`;
-            symEl.classList.remove("hidden");
-          } else {
-            symEl.classList.add("hidden");
-            symEl.textContent = "";
-          }
-        }
-      }
-
-      function renderComparePieProfiles(leftCountry, rightCountry, revealSymbolism) {
-        if (!leftCountry || !rightCountry) return;
-        document.getElementById("compareLeftSpecsPill").textContent = `Ratio ${leftCountry.ratio}`;
-        document.getElementById("compareRightSpecsPill").textContent = `Ratio ${rightCountry.ratio}`;
-        document.getElementById("compareLeftIdentityText").textContent = leftCountry.name;
-        document.getElementById("compareRightIdentityText").textContent = rightCountry.name;
-        document.getElementById("compareLeftOriginText").textContent = `${leftCountry.region} · Cap. ${leftCountry.capital}`;
-        document.getElementById("compareRightOriginText").textContent = `${rightCountry.region} · Cap. ${rightCountry.capital}`;
-        document.getElementById("compareLeftFlavorText").textContent = leftCountry.cue;
-        document.getElementById("compareRightFlavorText").textContent = rightCountry.cue;
-
-        const leftSym = document.getElementById("compareLeftSymbolismText");
-        const rightSym = document.getElementById("compareRightSymbolismText");
-        if (revealSymbolism) {
-          leftSym.textContent = leftCountry.symbolism;
-          leftSym.classList.remove("hidden");
-          rightSym.textContent = rightCountry.symbolism;
-          rightSym.classList.remove("hidden");
-        } else {
-          leftSym.classList.add("hidden");
-          rightSym.classList.add("hidden");
         }
       }
 
@@ -2883,7 +2891,8 @@
         if (!state.regionStats[reg]) state.regionStats[reg] = { attempts: 0, correct: 0 };
         state.regionStats[reg].attempts += 1;
 
-        let pointsEarned = 0;
+        let pointsDelta = 0;
+        let penaltyApplied = 0;
         if (isCorrect) {
           state.regionStats[reg].correct += 1;
           state.streak += 1;
@@ -2897,11 +2906,16 @@
           const comboBonus = state.hardMode
             ? Math.min(50, Math.max(0, state.streak - 1) * 10)
             : Math.min(35, state.streak * 5);
-          pointsEarned = basePts + comboBonus;
-          state.score += pointsEarned;
-          state.xp += pointsEarned;
+          pointsDelta = basePts + comboBonus;
+          state.score += pointsDelta;
+          state.xp += pointsDelta;
         } else {
           state.streak = 0;
+          if (state.puristMode) {
+            penaltyApplied = 15;
+            state.score = Math.max(0, state.score - penaltyApplied);
+            pointsDelta = -penaltyApplied;
+          }
         }
 
         evaluateAchievements();
@@ -2911,14 +2925,17 @@
 
         const resultBar = document.getElementById("roundResultBar");
         resultBar.classList.remove("hidden");
+        const deltaLabel = pointsDelta > 0
+          ? `+${pointsDelta} pts`
+          : (penaltyApplied > 0 ? `-${penaltyApplied} pts (Purist)` : "Streak reset");
         resultBar.innerHTML = isCorrect
-          ? `<span style="color: var(--ok); font-weight: 700;">&#10003; ${escapeHtml(revealText)}</span><span class="font-mono-num font-bold" style="color: var(--accent);">+${pointsEarned} pts</span>`
-          : `<span style="color: var(--bad); font-weight: 700;">&#10007; Answer: ${escapeHtml(revealText)}</span><span class="font-mono-num" style="color: var(--text-muted);">Streak reset</span>`;
+          ? `<span style="color: var(--ok); font-weight: 700;">&#10003; ${escapeHtml(revealText)}</span><span class="font-mono-num font-bold" style="color: var(--accent);">${deltaLabel}</span>`
+          : `<span style="color: var(--bad); font-weight: 700;">&#10007; Answer: ${escapeHtml(revealText)}</span><span class="font-mono-num font-semibold" style="color: ${penaltyApplied > 0 ? "var(--bad)" : "var(--text-muted)"};">${deltaLabel}</span>`;
 
-        showPostGuessScorecardToast(isCorrect, pointsEarned);
+        showPostGuessScorecardToast(isCorrect, pointsDelta);
       }
 
-      function showPostGuessScorecardToast(isCorrect, pointsEarned) {
+      function showPostGuessScorecardToast(isCorrect, pointsDelta) {
         const toast = document.getElementById("scorecardToast");
         const badge = document.getElementById("toastOutcomeBadge");
         const delta = document.getElementById("toastDeltaText");
@@ -2929,7 +2946,16 @@
         badge.style.background = isCorrect ? "var(--ok-soft)" : "var(--bad-soft)";
         badge.style.color = isCorrect ? "var(--ok)" : "var(--bad)";
 
-        delta.textContent = isCorrect ? `+${pointsEarned} pts` : "0 pts";
+        if (pointsDelta > 0) {
+          delta.textContent = `+${pointsDelta} pts`;
+          delta.style.color = "var(--accent)";
+        } else if (pointsDelta < 0) {
+          delta.textContent = `${pointsDelta} pts`;
+          delta.style.color = "var(--bad)";
+        } else {
+          delta.textContent = "0 pts";
+          delta.style.color = "var(--text-muted)";
+        }
         statsLine.textContent = `Score ${state.score} · Streak ${state.streak} · Lv.${rank.level} (${rank.title})`;
 
         toast.classList.add("visible");
@@ -3029,6 +3055,13 @@
         renderPieChartForCurrentRound();
       }
 
+      function togglePuristMode() {
+        state.puristMode = !state.puristMode;
+        saveState();
+        updateHeaderAndStats();
+        renderPieChartForCurrentRound();
+      }
+
       function updateHeaderAndStats() {
         const rank = getRankFromXp(state.xp);
         document.getElementById("headerLevelLabel").textContent = `Lv.${rank.level}`;
@@ -3045,23 +3078,145 @@
           drawerHardBtn.textContent = `Hard Mode: ${state.hardMode ? "On" : "Off"}`;
           drawerHardBtn.classList.toggle("active", Boolean(state.hardMode));
         }
+        const drawerPuristBtn = document.getElementById("drawerPuristModeBtn");
+        if (drawerPuristBtn) {
+          drawerPuristBtn.textContent = `Purist / Blind Chart: ${state.puristMode ? "On" : "Off"}`;
+          drawerPuristBtn.classList.toggle("active", Boolean(state.puristMode));
+        }
+      }
+
+      // =========================================================================
+      // ZERO-SPOILER FORMULATION INSPECTOR (BEFORE ROUND IS ANSWERED)
+      // =========================================================================
+      function buildAnonymousFormulationBlock(labelPrefix, country) {
+        const box = document.createElement("div");
+        box.className = "panel-2 p-3 flex flex-col gap-2";
+
+        const ratioCategory = Math.abs((country.aspectRatioVal || 0.667) - 1.0) < 0.02
+          ? "Square / Near-Square"
+          : ((country.aspectRatioVal || 0.667) <= 0.55 ? "Elongated Banner" : "Standard Rectangular");
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between gap-2 flex-wrap";
+        header.innerHTML = `
+          <strong class="text-[13.5px]" style="color: var(--text);">${escapeHtml(labelPrefix)}</strong>
+          <span class="font-mono-num text-[11px] px-2 py-0.5 rounded-full" style="background: var(--surface); color: var(--accent); border: 1px solid var(--border);">${escapeHtml(ratioCategory)} · ${country.slices.length} Slices</span>
+        `;
+        box.appendChild(header);
+
+        const swatchRow = document.createElement("div");
+        swatchRow.className = "flex items-center gap-1.5 flex-wrap";
+        (country.hexColors || []).forEach((hex) => {
+          const pill = document.createElement("span");
+          pill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono-num text-[11px]";
+          pill.style.background = "var(--surface)";
+          pill.style.border = "1px solid var(--border)";
+          pill.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${escapeHtml(hex)}; border:1px solid var(--border);"></span>${escapeHtml(hex)}`;
+          swatchRow.appendChild(pill);
+        });
+        box.appendChild(swatchRow);
+
+        const sliceStack = document.createElement("div");
+        sliceStack.className = "flex flex-col gap-1.5";
+        country.slices.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "p-2 rounded-lg flex items-center justify-between gap-2 text-[12px]";
+          row.style.background = "var(--surface)";
+          row.style.border = "1px solid var(--border)";
+          row.innerHTML = `
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}; border:1px solid var(--border);"></span>
+              <span class="font-semibold truncate">${escapeHtml(s.role)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0" style="background: var(--accent-soft); color: var(--accent);">${escapeHtml(getContributionTier(s.pct))}</span>
+            </div>
+            <span class="font-mono-num font-bold shrink-0" style="color: var(--accent);">${formatPct(s.pct)} (${formatArea(s.pct)})</span>
+          `;
+          sliceStack.appendChild(row);
+        });
+        box.appendChild(sliceStack);
+
+        return box;
+      }
+
+      function openFormulationInspectorModal() {
+        const titleEl = document.getElementById("inspectorTitle");
+        const subEl = document.getElementById("inspectorSubtitle");
+        const bodyEl = document.getElementById("inspectorBody");
+        if (!titleEl || !subEl || !bodyEl) return;
+
+        bodyEl.innerHTML = "";
+        const notice = document.createElement("div");
+        notice.className = "panel-2 p-2.5 text-[12px]";
+        notice.style.borderColor = "var(--border-strong)";
+        notice.style.color = "var(--text-muted)";
+        notice.textContent = "Spoiler-free inspection: country identity, capital, flag SVG, and answer clues are withheld until the round is answered.";
+        bodyEl.appendChild(notice);
+
+        if (state.mode === "compare") {
+          const leftC = COUNTRIES[roundState.compareLeftIndex] || getCurrentCountry();
+          const rightC = COUNTRIES[roundState.compareRightIndex] || COUNTRIES[(roundState.compareLeftIndex + 1) % COUNTRIES.length];
+          titleEl.textContent = "Formulation & Tincture Inspector (Left & Right)";
+          subEl.textContent = "Anonymous composition breakdown for both comparison charts.";
+          bodyEl.appendChild(buildAnonymousFormulationBlock("Pie Left Composition", leftC));
+          bodyEl.appendChild(buildAnonymousFormulationBlock("Pie Right Composition", rightC));
+        } else {
+          const activeC = COUNTRIES[roundState.countryIndex] || getCurrentCountry();
+          titleEl.textContent = "Formulation & Tincture Inspector";
+          subEl.textContent = "Anonymous composition breakdown for the active round.";
+          bodyEl.appendChild(buildAnonymousFormulationBlock("Active Flag Composition", activeC));
+        }
+
+        document.getElementById("formulationInspectorModal").classList.remove("hidden");
+      }
+
+      function closeFormulationInspectorModal() {
+        document.getElementById("formulationInspectorModal")?.classList.add("hidden");
+      }
+
+      function handleInspectFlagButtonClick() {
+        if (state.mode === "compare") {
+          if (!roundState.answered) {
+            openFormulationInspectorModal();
+            return;
+          }
+          const leftC = COUNTRIES[roundState.compareLeftIndex] || getCurrentCountry();
+          openFlagDetailById(leftC.id);
+          return;
+        }
+
+        if (!roundState.answered) {
+          openFormulationInspectorModal();
+          return;
+        }
+
+        const activeCountry = COUNTRIES[roundState.countryIndex] || getCurrentCountry();
+        if (activeCountry) {
+          openFlagDetailById(activeCountry.id);
+        }
       }
 
       // =========================================================================
       // COUNTRY FLAGS ATLAS (A-Z, 197 COUNTRIES) & DETAIL MODAL
       // =========================================================================
-      function openAtlasView() {
+      function openAtlasView(fromSpoilerGuard) {
         document.body.classList.remove("game-active");
         document.body.classList.add("atlas-active");
         document.getElementById("gameView").classList.add("hidden");
         document.getElementById("atlasView").classList.remove("hidden");
         document.getElementById("atlasView").classList.add("flex");
+
+        const noticeEl = document.getElementById("atlasSpoilerNotice");
+        if (noticeEl) {
+          const showNotice = Boolean(fromSpoilerGuard) && !roundState.answered;
+          noticeEl.classList.toggle("hidden", !showNotice);
+        }
         renderAtlas();
       }
 
       function closeAtlasView() {
         document.body.classList.remove("atlas-active");
         document.body.classList.add("game-active");
+        document.getElementById("atlasSpoilerNotice")?.classList.add("hidden");
         document.getElementById("atlasView").classList.add("hidden");
         document.getElementById("atlasView").classList.remove("flex");
         document.getElementById("gameView").classList.remove("hidden");
@@ -3288,10 +3443,12 @@
 
       function performResetProgressData() {
         const keepHard = state.hardMode;
+        const keepPurist = state.puristMode;
         const keepTheme = state.theme;
         const keepSurfaceMode = state.surfaceMode;
         state = defaultState();
         state.hardMode = keepHard;
+        state.puristMode = keepPurist;
         state.theme = keepTheme;
         state.surfaceMode = keepSurfaceMode;
         saveState();
@@ -3322,17 +3479,18 @@
         document.getElementById("hardModeBtn").addEventListener("click", toggleHardMode);
         document.getElementById("headerScorecardBtn").addEventListener("click", () => openScorecardModal(false));
         document.getElementById("themeCycleBtn").addEventListener("click", cycleTheme);
-        document.getElementById("openAtlasBtn").addEventListener("click", openAtlasView);
+        document.getElementById("openAtlasBtn").addEventListener("click", () => openAtlasView(false));
         document.getElementById("backToGameBtn").addEventListener("click", closeAtlasView);
         document.getElementById("openMenuBtn").addEventListener("click", openMenuDrawer);
         document.getElementById("closeMenuDrawerBtn").addEventListener("click", closeMenuDrawer);
         document.getElementById("menuDrawerBackdrop").addEventListener("click", closeMenuDrawer);
 
-        document.getElementById("inspectRoundFlagBtn").addEventListener("click", () => {
-          const activeCountry = state.mode === "compare"
-            ? (COUNTRIES[roundState.compareLeftIndex] || getCurrentCountry())
-            : getCurrentCountry();
-          if (activeCountry) openFlagDetailById(activeCountry.id);
+        document.getElementById("inspectRoundFlagBtn").addEventListener("click", handleInspectFlagButtonClick);
+        document.getElementById("closeInspectorModalBtn")?.addEventListener("click", closeFormulationInspectorModal);
+        document.getElementById("inspectorResumeBtn")?.addEventListener("click", closeFormulationInspectorModal);
+        document.getElementById("inspectorOpenAtlasBtn")?.addEventListener("click", () => {
+          closeFormulationInspectorModal();
+          openAtlasView(true);
         });
 
         document.getElementById("menuDrawer").addEventListener("click", (e) => {
@@ -3350,6 +3508,9 @@
           if (action === "toggle-hard") {
             toggleHardMode();
             closeMenuDrawer();
+          } else if (action === "toggle-purist") {
+            togglePuristMode();
+            closeMenuDrawer();
           } else if (action === "toggle-surface") {
             applySurfaceMode(state.surfaceMode === "light" ? "dark" : "light");
             saveState();
@@ -3365,7 +3526,7 @@
             switchGameMode("compare");
           } else if (action === "open-atlas") {
             closeMenuDrawer();
-            openAtlasView();
+            openAtlasView(false);
           } else if (action === "open-template-guide") {
             closeMenuDrawer();
             openTemplateGuideModal();
@@ -3495,6 +3656,7 @@
 
       window.addEventListener("DOMContentLoaded", () => {
         state.hardMode = false;
+        state.puristMode = false;
         bindEvents();
         applyTheme(state.theme);
         loadRound(true);
