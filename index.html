@@ -341,10 +341,9 @@
 
     /* =========================================================================
        SPLASH SCREEN OVERLAY WITH 3D PERSPECTIVE SPACE STAGE
-       Pure DOM SVG flags enter from deep space (translateZ(-650px)),
-       come into focus (translateZ(0px)), and recede/fade out
-       (translateZ(260px)) in exact sync with the 5.0s countdown progress.
-       Zero countdown timer numbers on the flags themselves.
+       Displays ONLY randomized flags moving in a 3D carousel/space animation
+       synced to the countdown timer, with zero text labels, captions, or
+       numbers anywhere on the splash screen.
        ========================================================================= */
     .splash-screen {
       position: fixed;
@@ -353,9 +352,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 60%), var(--bg-canvas);
-      overflow-y: auto;
+      padding: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.16), rgba(6, 11, 20, 0.98) 76%), var(--bg-canvas);
+      overflow: hidden;
+      cursor: pointer;
     }
 
     .splash-screen.dismissed {
@@ -364,64 +364,13 @@
       visibility: hidden !important;
     }
 
-    .splash-card {
-      width: min(720px, 100%);
-      max-height: 92dvh;
-      overflow-y: auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .splash-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .splash-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-elevated));
-      color: var(--accent-primary);
-    }
-
-    .splash-title {
-      margin: 8px 0 4px;
-      font-size: clamp(1.5rem, 4vw, 2.15rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-    }
-
-    .splash-subtitle {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    /* Clipped 3D perspective space stage */
+    /* Full-screen 3D carousel/space stage with zero text/labels/numbers */
     .space-3d-stage {
       position: relative;
       width: 100%;
-      height: clamp(190px, 32dvh, 250px);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14), rgba(6, 11, 20, 0.96) 72%);
+      height: 100dvh;
       overflow: hidden;
-      perspective: 900px;
+      perspective: 960px;
       perspective-origin: 50% 50%;
     }
 
@@ -436,13 +385,13 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(176px, 42vw);
+      width: min(260px, 52vw, 34dvh);
       aspect-ratio: 3 / 2;
-      margin-left: calc(min(176px, 42vw) / -2);
-      margin-top: calc(min(176px, 42vw) / -3);
-      border-radius: 10px;
+      margin-left: calc(min(260px, 52vw, 34dvh) / -2);
+      margin-top: calc(min(260px, 52vw, 34dvh) / -3);
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.7);
+      box-shadow: 0 18px 38px rgba(2, 6, 23, 0.72);
       background: var(--bg-elevated);
       overflow: hidden;
       backface-visibility: hidden;
@@ -454,61 +403,6 @@
       width: 100%;
       height: 100%;
       display: block;
-    }
-
-    .space-flag-caption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #ffffff;
-      background: linear-gradient(transparent, rgba(2, 6, 23, 0.88));
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .splash-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .splash-status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-    }
-
-    .splash-actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-elevated);
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--accent-success);
-      transition: width 0.05s linear, background-color 0.2s ease;
     }
 
     /* =========================================================================
@@ -1234,34 +1128,8 @@
        1. SPLASH SCREEN WITH 3D PERSPECTIVE SPACE STAGE (5.0s countdown)
        ======================================================================= -->
   <section id="splashScreen" class="splash-screen" aria-label="VexilloPie Splash Screen">
-    <div class="splash-card" id="splashCard">
-      <div class="splash-top">
-        <div class="wrap-safe">
-          <span class="splash-badge wrap-safe">197 Sovereign &amp; Observer Entries • Pure DOM SVG</span>
-          <h1 class="splash-title wrap-safe">VexilloPie</h1>
-          <p class="splash-subtitle wrap-safe">Identify world flags from their exact color proportions, vexillological ratios, and national symbolism.</p>
-        </div>
-        <button id="splashSkipBtn" class="icon-btn" type="button" aria-label="Skip splash screen">✕</button>
-      </div>
-
-      <!-- Clipped 3D perspective stage driven by elapsedMs / SPLASH_DURATION_MS -->
-      <div id="space3dStage" class="space-3d-stage" aria-hidden="false">
-        <div id="space3dInner" class="space-3d-inner"></div>
-      </div>
-
-      <div class="splash-footer">
-        <div class="splash-status-row">
-          <span id="splashStatusText" class="wrap-safe">Randomized 3D flags emerging in sync with countdown…</span>
-          <span id="splashCountdownText" class="mono">5.0s</span>
-        </div>
-        <div class="progress-track">
-          <div id="splashProgressBar" class="progress-fill"></div>
-        </div>
-        <div class="splash-actions-row">
-          <span class="modal-sub wrap-safe">Tap anywhere, press Space/Enter/Esc, or skip now.</span>
-          <button id="splashContinueNowBtn" class="icon-btn btn-primary" type="button">Skip to Setup &amp; Game →</button>
-        </div>
-      </div>
+    <div id="space3dStage" class="space-3d-stage" aria-hidden="true">
+      <div id="space3dInner" class="space-3d-inner"></div>
     </div>
   </section>
 
@@ -5090,12 +4958,6 @@
           node.className = "space-flag-node";
           node.dataset.slotIndex = String(i);
           node.appendChild(buildFlagSvg(spec.country));
-
-          const cap = document.createElement("div");
-          cap.className = "space-flag-caption";
-          cap.textContent = `${spec.country.name} • ${spec.country.ratio}`;
-          node.appendChild(cap);
-
           inner.appendChild(node);
         });
 
@@ -5106,6 +4968,7 @@
         const clampedP = Math.max(0, Math.min(1, progress));
         const nodes = document.querySelectorAll("#space3dInner .space-flag-node");
         const count = nodes.length || 1;
+        const carouselBaseDeg = clampedP * 360;
 
         nodes.forEach((node, i) => {
           const spec = activeSplash3dItems[i] || SPLASH_3D_SLOTS[i] || { xOff: 0, yOff: 0, rotY: 0 };
@@ -5125,9 +4988,12 @@
           const focusFactor = Math.max(0, 1 - Math.abs(dist));
           const opacity = Math.max(0, Math.min(1, Math.pow(focusFactor, 0.85)));
           const blurPx = ((1 - focusFactor) * 3.5).toFixed(2);
-          const xPx = (spec.xOff * (1.25 - 0.35 * focusFactor)).toFixed(1);
-          const yPx = (spec.yOff * (1.25 - 0.35 * focusFactor)).toFixed(1);
-          const ry = (spec.rotY * (1 - focusFactor)).toFixed(1);
+          const orbitAngle = ((carouselBaseDeg + i * (360 / count)) * Math.PI) / 180;
+          const orbitRadiusX = 96 * (0.45 + 0.55 * (1 - focusFactor));
+          const orbitRadiusY = 26 * (0.45 + 0.55 * (1 - focusFactor));
+          const xPx = (spec.xOff * (1.15 - 0.35 * focusFactor) + Math.cos(orbitAngle) * orbitRadiusX).toFixed(1);
+          const yPx = (spec.yOff * (1.15 - 0.35 * focusFactor) + Math.sin(orbitAngle) * orbitRadiusY).toFixed(1);
+          const ry = (spec.rotY * (1 - focusFactor) + Math.sin(orbitAngle) * 18).toFixed(1);
 
           node.style.transform = `translate3d(${xPx}px, ${yPx}px, ${zPx.toFixed(1)}px) rotateY(${ry}deg)`;
           node.style.opacity = opacity.toFixed(3);
@@ -6135,17 +6001,7 @@
 
           if (timers.splashActive && !timers.splashDismissed) {
             timers.splashElapsedMs += dtMs;
-            const remMs = Math.max(0, timers.splashDurationMs - timers.splashElapsedMs);
-            const remPct = Math.max(0, Math.min(100, (remMs / timers.splashDurationMs) * 100));
             const progress = Math.min(1, timers.splashElapsedMs / timers.splashDurationMs);
-
-            const cdText = document.getElementById("splashCountdownText");
-            const pBar = document.getElementById("splashProgressBar");
-            if (cdText) cdText.textContent = `${(remMs / 1000).toFixed(1)}s`;
-            if (pBar) {
-              pBar.style.width = `${remPct.toFixed(1)}%`;
-              applyTimerBarTone(pBar, remPct);
-            }
 
             if (!document.querySelector("#space3dInner .space-flag-node")) {
               initSplash3dStage();
@@ -6203,17 +6059,7 @@
               timers.splashElapsedMs += wallDt;
               timers.lastFrameNow = now;
             }
-            const remMs = Math.max(0, timers.splashDurationMs - timers.splashElapsedMs);
-            const remPct = Math.max(0, Math.min(100, (remMs / timers.splashDurationMs) * 100));
             const progress = Math.min(1, timers.splashElapsedMs / timers.splashDurationMs);
-
-            const cdText = document.getElementById("splashCountdownText");
-            const pBar = document.getElementById("splashProgressBar");
-            if (cdText) cdText.textContent = `${(remMs / 1000).toFixed(1)}s`;
-            if (pBar) {
-              pBar.style.width = `${remPct.toFixed(1)}%`;
-              applyTimerBarTone(pBar, remPct);
-            }
 
             if (!document.querySelector("#space3dInner .space-flag-node")) {
               initSplash3dStage();
@@ -6239,30 +6085,9 @@
          ===================================================================== */
       function bindAllEvents() {
         const splashEl = document.getElementById("splashScreen");
-        const splashCard = document.getElementById("splashCard");
-        const splashSkipBtn = document.getElementById("splashSkipBtn");
-        const splashContinueBtn = document.getElementById("splashContinueNowBtn");
 
         if (splashEl) {
           splashEl.addEventListener("click", () => dismissSplashAndStart(true));
-        }
-        if (splashCard) {
-          splashCard.addEventListener("click", (e) => {
-            if (e.target.closest("button")) return;
-            dismissSplashAndStart(true);
-          });
-        }
-        if (splashSkipBtn) {
-          splashSkipBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            dismissSplashAndStart(true);
-          });
-        }
-        if (splashContinueBtn) {
-          splashContinueBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            dismissSplashAndStart(true);
-          });
         }
 
         window.addEventListener("keydown", (e) => {
