@@ -60,6 +60,11 @@
       --accent-secondary: #c084fc;
     }
 
+    @keyframes pulseAlert {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
     /* Zero-clipping & box-sizing safeguards across every element */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -70,11 +75,11 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      line-height: 1.48;
+      line-height: 1.45;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
@@ -169,22 +174,26 @@
       border: 1px solid var(--border-subtle);
       font-size: 0.78rem;
       font-weight: 700;
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
     }
 
     .mode-timer-pill.warning {
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(251, 191, 36, 0.65);
       color: var(--accent-warm);
+      background: color-mix(in srgb, var(--accent-warm) 12%, var(--bg-elevated));
     }
 
     .mode-timer-pill.danger {
-      border-color: rgba(244, 63, 94, 0.72);
+      border-color: rgba(244, 63, 94, 0.78);
       color: var(--accent-danger);
+      background: color-mix(in srgb, var(--accent-danger) 14%, var(--bg-elevated));
       animation: pulseAlert 0.85s ease-in-out infinite;
     }
 
     .mode-timer-pill.healthy {
-      border-color: rgba(34, 197, 94, 0.55);
+      border-color: rgba(34, 197, 94, 0.6);
       color: var(--accent-success);
+      background: color-mix(in srgb, var(--accent-success) 11%, var(--bg-elevated));
     }
 
     .header-actions {
@@ -212,9 +221,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 36px;
+      min-height: 36px;
       min-width: 36px;
-      padding: 0 10px;
+      padding: 6px 11px;
       font-size: 0.82rem;
       font-weight: 700;
     }
@@ -239,81 +248,15 @@
     }
 
     /* =========================================================================
-       3D PERSPECTIVE SPLASH STAGE (SYNCED TO COUNTDOWN PROGRESS)
-       Randomized flags enter from deep space (translateZ(-650px)), come into
-       crisp focus (translateZ(0px)), and recede/fade out (translateZ(260px))
-       in exact sync with elapsedMs / SPLASH_DURATION_MS, with zero overlaid
-       timer readouts on the flags themselves.
+       DRAWER (#navDrawer)
        ========================================================================= */
-    const SPLASH_3D_SLOTS = [
-      { xOff: -72, yOff: -16, rotY: -12 },
-      { xOff:  74, yOff:  14, rotY:  12 },
-      { xOff: -68, yOff:  18, rotY: -10 },
-      { xOff:  70, yOff: -16, rotY:  10 },
-      { xOff:   0, yOff:   0, rotY:   0 }
-    ];
-    let activeSplash3dItems = [];
-
-    function initSplash3dStage() {
-      const inner = document.getElementById("space3dInner");
-      if (!inner) return;
-      inner.textContent = "";
-
-      const picked = pickRandomItems(COUNTRIES, SPLASH_3D_SLOTS.length);
-      activeSplash3dItems = SPLASH_3D_SLOTS.map((slot, i) => ({
-        ...slot,
-        country: picked[i] || COUNTRIES[i % COUNTRIES.length]
-      }));
-
-      activeSplash3dItems.forEach((spec, i) => {
-        const node = document.createElement("div");
-        node.className = "space-flag-node";
-        node.dataset.slotIndex = String(i);
-        node.appendChild(buildFlagSvg(spec.country));
-
-        const cap = document.createElement("div");
-        cap.className = "space-flag-caption";
-        cap.textContent = `${spec.country.name} • ${spec.country.ratio}`;
-        node.appendChild(cap);
-
-        inner.appendChild(node);
-      });
-
-      updateSplash3dStage(0);
-    }
-
-    function updateSplash3dStage(progress) {
-      const clampedP = Math.max(0, Math.min(1, progress));
-      const nodes = document.querySelectorAll("#space3dInner .space-flag-node");
-      const count = nodes.length || 1;
-
-      nodes.forEach((node, i) => {
-        const spec = activeSplash3dItems[i] || SPLASH_3D_SLOTS[i] || { xOff: 0, yOff: 0, rotY: 0 };
-        const center = (i + 0.5) / count;
-        const halfSpan = 0.28;
-        const dist = (clampedP - center) / halfSpan;
-
-        let zPx;
-        if (dist <= 0) {
-          const tIn = Math.max(-1.6, Math.min(0, dist));
-          zPx = -650 * Math.pow(Math.abs(tIn), 1.15);
-        } else {
-          const tOut = Math.max(0, Math.min(1.6, dist));
-          zPx = 260 * Math.pow(tOut, 1.1);
-        }
-
-        const focusFactor = Math.max(0, 1 - Math.abs(dist));
-        const opacity = Math.max(0, Math.min(1, Math.pow(focusFactor, 0.85)));
-        const blurPx = ((1 - focusFactor) * 3.5).toFixed(2);
-        const xPx = (spec.xOff * (1.25 - 0.35 * focusFactor)).toFixed(1);
-        const yPx = (spec.yOff * (1.25 - 0.35 * focusFactor)).toFixed(1);
-        const ry = (spec.rotY * (1 - focusFactor)).toFixed(1);
-
-        node.style.transform = `translate3d(${xPx}px, ${yPx}px, ${zPx.toFixed(1)}px) rotateY(${ry}deg)`;
-        node.style.opacity = opacity.toFixed(3);
-        node.style.filter = `blur(${blurPx}px)`;
-        node.style.zIndex = String(Math.round(focusFactor * 50) + 1);
-      });
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(3px);
     }
 
     .drawer-backdrop.open {
@@ -401,6 +344,7 @@
        Pure DOM SVG flags enter from deep space (translateZ(-650px)),
        come into focus (translateZ(0px)), and recede/fade out
        (translateZ(260px)) in exact sync with the 5.0s countdown progress.
+       Zero countdown timer numbers on the flags themselves.
        ========================================================================= */
     .splash-screen {
       position: fixed;
@@ -563,7 +507,7 @@
     .progress-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      background: var(--accent-success);
       transition: width 0.05s linear, background-color 0.2s ease;
     }
 
@@ -736,10 +680,10 @@
     }
 
     /* =========================================================================
-       MAIN GAME STAGE
+       MAIN GAME STAGE (Compact single-glance layout)
        ========================================================================= */
     .main-stage {
-      width: min(980px, 100%);
+      width: min(920px, 100%);
       margin: 0 auto;
       padding: 10px 14px 16px;
       display: flex;
@@ -754,7 +698,7 @@
       padding: 8px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .stage-timer-row {
@@ -762,7 +706,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
 
@@ -771,7 +715,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -796,9 +740,9 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: var(--radius-pill);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
@@ -819,7 +763,7 @@
 
     .question-sub {
       margin: 2px 0 0;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-secondary);
     }
 
@@ -833,7 +777,7 @@
     }
 
     .pie-svg-frame {
-      width: min(210px, 42vw, 24dvh);
+      width: min(204px, 42vw, 24dvh);
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
@@ -844,7 +788,7 @@
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.45));
+      filter: drop-shadow(0 8px 18px rgba(2, 6, 23, 0.45));
     }
 
     .pie-legend {
@@ -863,13 +807,13 @@
       border-radius: var(--radius-pill);
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
     }
 
     .swatch-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
@@ -885,9 +829,9 @@
     .hint-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
       font-weight: 700;
       border-radius: var(--radius-pill);
     }
@@ -898,6 +842,7 @@
       color: var(--accent-warm);
     }
 
+    /* Strict repeat(2, minmax(0, 1fr)) 2x2 grid on all screens */
     .choices-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -916,175 +861,6 @@
       min-height: 54px;
     }
 
-    .stage-timer-banner {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .stage-timer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .puzzle-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .panel-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .badge-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tag-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .tag-pill.highlight {
-      color: var(--accent-primary);
-      border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
-    }
-
-    .question-heading {
-      margin: 0;
-      font-size: clamp(1.08rem, 2.6vw, 1.35rem);
-      font-weight: 800;
-      line-height: 1.32;
-    }
-
-    .question-sub {
-      margin: 2px 0 0;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-    }
-
-    /* Solid Pie Chart Container (no center donut hole) */
-    .pie-stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 0;
-    }
-
-    .pie-svg-frame {
-      width: min(290px, 74vw);
-      aspect-ratio: 1 / 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .pie-svg-frame svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.45));
-    }
-
-    .pie-legend {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .swatch-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      flex-shrink: 0;
-    }
-
-    .hints-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hint-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: var(--radius-pill);
-    }
-
-    .hint-chip.used {
-      background: color-mix(in srgb, var(--accent-warm) 16%, var(--bg-elevated));
-      border-color: color-mix(in srgb, var(--accent-warm) 50%, var(--border-subtle));
-      color: var(--accent-warm);
-    }
-
-    .choices-2x2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .choice-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-      padding: 13px 14px;
-      text-align: left;
-      background: var(--bg-card);
-      border-radius: var(--radius-md);
-      min-height: 64px;
-    }
-
     .choice-btn.correct {
       background: color-mix(in srgb, var(--accent-success) 20%, var(--bg-card));
       border-color: var(--accent-success);
@@ -1098,15 +874,15 @@
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
 
     .compare-card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 14px;
+      gap: 8px;
+      padding: 12px;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -1114,7 +890,7 @@
     }
 
     .compare-pie-box {
-      width: min(175px, 38vw);
+      width: min(160px, 36vw, 20dvh);
       aspect-ratio: 1 / 1;
     }
 
@@ -1127,24 +903,24 @@
     .type-guess-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .type-guess-input {
-      flex: 1 1 220px;
-      padding: 11px 14px;
+      flex: 1 1 200px;
+      padding: 10px 13px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-primary);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .verdict-banner {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      padding: 13px 15px;
+      gap: 6px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-elevated);
       border: 1px solid var(--border-strong);
@@ -1253,7 +1029,7 @@
 
     .atlas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
     }
 
@@ -1281,17 +1057,15 @@
       background: var(--bg-elevated);
     }
 
-    .atlas-flag-slot svg,
-    .atlas-flag-slot img {
+    .atlas-flag-slot svg {
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
     }
 
     .fs-hero {
       display: grid;
-      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
       gap: 16px;
       padding: 14px;
       background: var(--bg-card);
@@ -1308,12 +1082,10 @@
       background: var(--bg-elevated);
     }
 
-    .fs-flag-box svg,
-    .fs-flag-box img {
+    .fs-flag-box svg {
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
     }
 
     .fs-section {
@@ -1438,8 +1210,13 @@
     }
 
     @media (max-width: 680px) {
-      .grid-3, .compare-grid, .fs-hero, .fs-spec-grid, .atlas-controls {
+      .grid-3, .fs-hero, .fs-spec-grid, .atlas-controls {
         grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* Keep 2x2 choice grid strictly repeat(2, minmax(0, 1fr)) on all screens */
+      .choices-2x2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .brand-title {
@@ -1474,7 +1251,7 @@
 
       <div class="splash-footer">
         <div class="splash-status-row">
-          <span id="splashStatusText" class="wrap-safe">3D flags emerging in sync with countdown…</span>
+          <span id="splashStatusText" class="wrap-safe">Randomized 3D flags emerging in sync with countdown…</span>
           <span id="splashCountdownText" class="mono">5.0s</span>
         </div>
         <div class="progress-track">
@@ -1498,7 +1275,7 @@
       </button>
       <div class="brand-block">
         <h1 class="brand-title">VexilloPie</h1>
-        <div id="modeTimerPill" class="mode-timer-pill" title="Current mode & countdown">
+        <div id="modeTimerPill" class="mode-timer-pill healthy" title="Current mode & countdown">
           <span id="headerModeLabel">Choice 2×2</span>
           <span>•</span>
           <span id="headerTimerText" class="mono">15.0s</span>
@@ -1716,12 +1493,12 @@
       </div>
 
       <div class="hints-bar" id="hintsBar" aria-label="Clue Chips">
-        <button class="hint-chip" data-hint="continent" type="button">🌐 Continent</button>
-        <button class="hint-chip" data-hint="design" type="button">📐 Design</button>
-        <button class="hint-chip" data-hint="aspect" type="button">📏 Aspect</button>
+        <button class="hint-chip" data-hint="continent" type="button">🌐 Region</button>
+        <button class="hint-chip" data-hint="design" type="button">📐 Symbol</button>
+        <button class="hint-chip" data-hint="aspect" type="button">📏 Ratio</button>
         <button class="hint-chip" data-hint="letter" type="button">🔤 First Letter</button>
       </div>
-      <div id="hintOutputBox" class="modal-sub wrap-safe" style="min-height: 18px; color: var(--accent-warm); font-weight: 700;"></div>
+      <div id="hintOutputBox" class="modal-sub wrap-safe" style="min-height: 16px; color: var(--accent-warm); font-weight: 700;"></div>
 
       <div id="singlePieArea" class="pie-stage-wrap">
         <div id="mainPieFrame" class="pie-svg-frame"></div>
@@ -1763,7 +1540,7 @@
       </div>
       <div id="scorecardBody" class="modal-body"></div>
       <div class="modal-foot">
-        <span id="scorecardAutoAdvanceNote" class="modal-sub mono wrap-safe">Auto-advancing…</span>
+        <span id="scorecardAutoAdvanceNote" class="modal-sub mono wrap-safe">Pause &amp; inspect anytime</span>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
           <button id="scorecardOpenAtlasBtn" class="icon-btn btn-accent-warm" type="button">Open Full Atlas Entry →</button>
           <button id="scorecardNextRoundBtn" class="icon-btn btn-primary" type="button">Dismiss &amp; Next Round</button>
@@ -1857,12 +1634,11 @@
        VEXILLOPIE APPLICATION ENGINE
        - 100% pure DOM-constructed SVG (document.createElementNS only, zero <canvas>)
        - Zero external dependencies
-       - Resilient try/catch initialization + failsafe splash dismissal so the
-         5.0s splash screen ALWAYS ticks and transitions cleanly even if any
-         sub-routine encounters a runtime error.
-       - 3D perspective splash stage where flags emerge from deep space
-         (translateZ(-650px) -> translateZ(0px) -> translateZ(260px)) in exact
-         synchronization with elapsedMs / SPLASH_DURATION_MS.
+       - Resilient try/catch initialization + performance.now() loop with
+         wall-clock interval fallback so the 5.0s splash screen never stalls.
+       - Randomized 3D space flags on every load; zero countdown text on flags.
+       - Smooth timer color transition: green (>50% remaining), orange
+         (25%-50% remaining), red (<=25% remaining).
        ========================================================================= */
     (() => {
       "use strict";
@@ -4951,6 +4727,8 @@
         roundLocked: false,
         currentPuzzle: null,
         usedHints: new Set(),
+        revealedPct: false,
+        revealedBlind: false,
         lastOutcome: null,
         factsheetCountryId: 1,
         factsheetSourcePoolIds: null
@@ -4969,8 +4747,8 @@
 
       /**
        * Builds a solid pie chart SVG (NO center donut hole).
-       * When blindWedges is true (Purist/Blind before solve), wedges are rendered
-       * as subtle uniform slate/indigo segments without flag colors until revealed.
+       * When blindWedges is true (Purist/Blind before solve or hint reveal),
+       * wedges render as uniform neutral slate/indigo segments without flag colors.
        */
       function buildSolidPieSvg(country, options = {}) {
         const { blindWedges = false } = options;
@@ -5190,7 +4968,7 @@
           addPolygon("90,26 78,52 64,48 70,64 56,74 84,82 88,96 92,96 96,82 124,74 110,64 116,48 102,52", c0);
         } else if (layout === "union_jack" || layout === "blue_ensign_stars" || layout === "blue_ensign_four_stars" || layout === "blue_ensign_ring_stars" || layout === "fiji_ensign_shield" || layout === "samoa_red_canton_crux" || layout === "tuvalu_ensign_nine_stars") {
           const isEnsign = layout.startsWith("blue_ensign") || layout === "fiji_ensign_shield" || layout === "tuvalu_ensign_nine_stars";
-          addRect(0, 0, w, h, layout === "samoa_red_canton_crux" ? c0 : c0);
+          addRect(0, 0, w, h, c0);
           if (isEnsign) {
             addRect(0, 0, 90, 60, "#012169");
           }
@@ -5211,7 +4989,6 @@
             addStar(156, 60, 8, 3.2, "#FFFFFF");
           }
         } else {
-          // Default horizontal triband + emblem for remaining intricate layouts
           addRect(0, 0, w, 40, c0);
           addRect(0, 40, w, 40, c1);
           addRect(0, 80, w, 40, c2);
@@ -5271,34 +5048,52 @@
       }
 
       /* =====================================================================
-         3D PERSPECTIVE SPLASH STAGE (SYNCED TO COUNTDOWN PROGRESS)
+         3D PERSPECTIVE SPLASH STAGE (RANDOMIZED FLAGS ON EVERY LOAD)
          Flags enter from deep space (translateZ(-650px)), come into crisp focus
          (translateZ(0px)), and recede/fade out (translateZ(260px)) based on
-         elapsedMs / SPLASH_DURATION_MS.
+         elapsedMs / SPLASH_DURATION_MS. Zero countdown text on flags.
          ===================================================================== */
-      const SPLASH_3D_ITEMS = [
-        { idx: 84, xOff: -72, yOff: -16, rotY: -12 },  // Japan
-        { idx: 23, xOff:  74, yOff:  14, rotY:  12 },  // Brazil
-        { idx: 183, xOff: -68, yOff: 18, rotY: -10 }, // United Kingdom
-        { idx: 141, xOff:  70, yOff: -16, rotY: 10 }, // Romania
-        { idx: 31, xOff:   0, yOff:   0, rotY:   0 }  // Canada
+      const SPLASH_3D_SLOTS = [
+        { xOff: -72, yOff: -16, rotY: -12 },
+        { xOff:  74, yOff:  14, rotY:  12 },
+        { xOff: -68, yOff:  18, rotY: -10 },
+        { xOff:  70, yOff: -16, rotY:  10 },
+        { xOff:   0, yOff:   0, rotY:   0 }
       ];
+      let activeSplash3dItems = [];
+
+      function pickRandomItems(arr, count, excludeIds = new Set()) {
+        if (!Array.isArray(arr) || arr.length === 0) return [];
+        const available = arr.filter((item) => item && !excludeIds.has(item.id));
+        const pool = available.length > 0 ? available : arr;
+        const copy = [...pool];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.min(count, copy.length));
+      }
 
       function initSplash3dStage() {
         const inner = document.getElementById("space3dInner");
         if (!inner) return;
         inner.textContent = "";
 
-        SPLASH_3D_ITEMS.forEach((spec, i) => {
-          const country = COUNTRIES[spec.idx] || COUNTRIES[i % COUNTRIES.length];
+        const picked = pickRandomItems(COUNTRIES, SPLASH_3D_SLOTS.length);
+        activeSplash3dItems = SPLASH_3D_SLOTS.map((slot, i) => ({
+          ...slot,
+          country: picked[i] || COUNTRIES[i % COUNTRIES.length]
+        }));
+
+        activeSplash3dItems.forEach((spec, i) => {
           const node = document.createElement("div");
           node.className = "space-flag-node";
           node.dataset.slotIndex = String(i);
-          node.appendChild(buildFlagSvg(country));
+          node.appendChild(buildFlagSvg(spec.country));
 
           const cap = document.createElement("div");
           cap.className = "space-flag-caption";
-          cap.textContent = `${country.name} • ${country.ratio}`;
+          cap.textContent = `${spec.country.name} • ${spec.country.ratio}`;
           node.appendChild(cap);
 
           inner.appendChild(node);
@@ -5313,13 +5108,11 @@
         const count = nodes.length || 1;
 
         nodes.forEach((node, i) => {
-          const spec = SPLASH_3D_ITEMS[i] || { xOff: 0, yOff: 0, rotY: 0 };
-          // Each flag has a scheduled window across [0..1]
+          const spec = activeSplash3dItems[i] || SPLASH_3D_SLOTS[i] || { xOff: 0, yOff: 0, rotY: 0 };
           const center = (i + 0.5) / count;
           const halfSpan = 0.28;
-          const dist = (clampedP - center) / halfSpan; // -1 (entering) -> 0 (in focus) -> +1 (receding past viewer)
+          const dist = (clampedP - center) / halfSpan;
 
-          // Map dist in [-1..+1] smoothly to Z from -650px -> 0px -> +260px
           let zPx;
           if (dist <= 0) {
             const tIn = Math.max(-1.6, Math.min(0, dist));
@@ -5442,7 +5235,7 @@
         if (readout) {
           readout.textContent = state.timedEnabled
             ? `${Number(state.timerSeconds).toFixed(1)}s (Fair: ${fairSec}s)`
-            : "Untimed / Untimed Practice";
+            : "Untimed Practice";
         }
 
         document.querySelectorAll("#timerPresetRow .mini-chip").forEach((chip) => {
@@ -5548,24 +5341,14 @@
         return filtered.length >= 4 ? filtered : COUNTRIES;
       }
 
-      function pickRandomItems(arr, count, excludeIds = new Set()) {
-        if (!Array.isArray(arr) || arr.length === 0) return [];
-        const available = arr.filter((item) => item && !excludeIds.has(item.id));
-        const pool = available.length > 0 ? available : arr;
-        const copy = [...pool];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy.slice(0, Math.min(count, copy.length));
-      }
-
       function startNewRound() {
         const pool = getRegionPool();
         const target = pickRandomItems(pool, 1)[0] || COUNTRIES[0];
         state.usedHints.clear();
         state.roundSolved = false;
         state.roundLocked = false;
+        state.revealedPct = false;
+        state.revealedBlind = false;
         timers.verdictActive = false;
         timers.verdictElapsedMs = 0;
 
@@ -5581,7 +5364,7 @@
           verdictBanner.className = "verdict-banner";
         }
 
-        let puzzle = {
+        const puzzle = {
           mode: state.mode,
           target,
           options: [],
@@ -5594,7 +5377,7 @@
           puzzle.options = pickRandomItems([target, ...distractors], 4);
         } else if (state.mode === "compareTwo") {
           const rivalPool = COUNTRIES.filter((c) => c.id !== target.id);
-          const rival = pickRandomItems(rivalPool, 1)[0] || COUNTRIES[(target.id % COUNTRIES.length)];
+          const rival = pickRandomItems(rivalPool, 1)[0] || COUNTRIES[target.id % COUNTRIES.length];
           const tTop = Math.max(...target.colors.map((x) => x.pct));
           const rTop = Math.max(...rival.colors.map((x) => x.pct));
           if (tTop === rTop) {
@@ -5614,8 +5397,8 @@
         if (!p) return;
 
         const diffCfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.standard;
-        const hidePct = diffCfg.hidePct && !state.roundSolved;
-        const blindWedges = diffCfg.blindWedges && !state.roundSolved;
+        const hidePct = diffCfg.hidePct && !state.roundSolved && !state.revealedPct;
+        const blindWedges = diffCfg.blindWedges && !state.roundSolved && !state.revealedBlind;
 
         const headingEl = document.getElementById("questionHeading");
         const subEl = document.getElementById("questionSubtext");
@@ -5632,7 +5415,7 @@
           }
           if (subEl) {
             subEl.textContent = blindWedges
-              ? "Purist/Blind mode: inspect wedge angles before selecting Left or Right."
+              ? "Purist/Blind mode: inspect wedge angles or use a clue to reveal colors."
               : "Compare the largest wedge across Chart A and Chart B.";
           }
           if (singleArea) singleArea.style.display = "none";
@@ -5681,10 +5464,10 @@
           }
           if (subEl) {
             subEl.textContent = blindWedges
-              ? "Purist/Blind mode: wedge colors & percentages are hidden until solved or hinted."
+              ? "Purist/Blind mode: wedge colors & percentages hidden until hinted or solved."
               : hidePct
-                ? "Hard mode: color names are shown, percentages are hidden until solved or hinted."
-                : "Solid proportional pie chart (no donut hole) representing official/documented flag color shares.";
+                ? "Hard mode: color names shown; percentages hidden until hinted or solved."
+                : "Solid proportional pie chart (no donut hole) representing documented flag color shares.";
           }
           if (singleArea) singleArea.style.display = "flex";
           if (compareArea) compareArea.style.display = "none";
@@ -5775,13 +5558,21 @@
         });
 
         let msg = "";
-        if (hintType === "continent") msg = `🌐 Region: ${target.region}`;
-        else if (hintType === "design") msg = `📐 Primary Symbol: ${target.symbols[0]?.name || "Tricolor / Geometric field"}`;
-        else if (hintType === "aspect") msg = `📏 Official Ratio: ${target.ratio}`;
-        else if (hintType === "letter") msg = `🔤 Starts with "${target.name.charAt(0).toUpperCase()}" (${target.name.length} letters)`;
+        if (hintType === "continent") {
+          msg = `🌐 Region: ${target.region}`;
+        } else if (hintType === "design") {
+          state.revealedBlind = true;
+          msg = `📐 Symbol & Colors Revealed: ${target.symbols[0]?.name || "Tricolor / Geometric field"}`;
+        } else if (hintType === "aspect") {
+          state.revealedPct = true;
+          msg = `📏 Ratio & Proportions Revealed: ${target.ratio}`;
+        } else if (hintType === "letter") {
+          msg = `🔤 Starts with "${target.name.charAt(0).toUpperCase()}" (${target.name.length} letters)`;
+        }
 
         const out = document.getElementById("hintOutputBox");
         if (out) out.textContent = msg;
+        renderPuzzleStage();
       }
 
       function finalizeRound(isCorrect, reasonText, chosenCountryId = null) {
@@ -6051,7 +5842,6 @@
         if (!body) return;
         body.textContent = "";
 
-        // 1. Hero with pure DOM SVG flag + pie chart + core specs
         const hero = document.createElement("div");
         hero.className = "fs-hero";
 
@@ -6066,7 +5856,7 @@
 
         const pieBox = document.createElement("div");
         pieBox.style.width = "100%";
-        pieBox.style.maxWidth = "150px";
+        pieBox.style.maxWidth = "146px";
         pieBox.style.margin = "0 auto";
         pieBox.appendChild(buildSolidPieSvg(country, { blindWedges: false }));
 
@@ -6110,7 +5900,6 @@
         hero.appendChild(infoCol);
         body.appendChild(hero);
 
-        // 2. Color Meanings & Proportions
         const colorSec = document.createElement("div");
         colorSec.className = "fs-section";
         const cTitle = document.createElement("h3");
@@ -6144,7 +5933,6 @@
         colorSec.appendChild(cList);
         body.appendChild(colorSec);
 
-        // 3. Symbols & Emblems
         const symSec = document.createElement("div");
         symSec.className = "fs-section";
         const sTitle = document.createElement("h3");
@@ -6170,7 +5958,6 @@
         symSec.appendChild(sList);
         body.appendChild(symSec);
 
-        // 4. Verified Reference Links (safe https: URLs)
         const linkSec = document.createElement("div");
         linkSec.className = "fs-section";
         const lTitle = document.createElement("h3");
@@ -6274,6 +6061,10 @@
         renderClockDisplays();
       }
 
+      /**
+       * Smooth green -> orange -> red timer visual tone based on remaining %.
+       * > 50% -> green, 25%..50% -> orange, <= 25% -> red.
+       */
       function getTimerVisualTone(remainingPct) {
         if (remainingPct <= 25) return "red";
         if (remainingPct <= 50) return "orange";
@@ -6342,7 +6133,6 @@
           timers.lastFrameNow = safeNow;
           const dtMs = Math.max(0, Math.min(250, Number.isFinite(rawDelta) ? rawDelta : 16));
 
-          // 1. Splash screen countdown & 3D space flags sync (no timer text on flags)
           if (timers.splashActive && !timers.splashDismissed) {
             timers.splashElapsedMs += dtMs;
             const remMs = Math.max(0, timers.splashDurationMs - timers.splashElapsedMs);
@@ -6367,7 +6157,6 @@
             }
           }
 
-          // 2. Round clock countdown
           if (!timers.splashActive && timers.roundActive && !timers.roundPaused && state.timedEnabled && !state.roundLocked) {
             timers.roundElapsedMs += dtMs;
             renderClockDisplays();
@@ -6378,7 +6167,6 @@
             renderClockDisplays();
           }
 
-          // 3. Verdict auto-advance bar
           if (timers.verdictActive && !timers.roundPaused) {
             timers.verdictElapsedMs += dtMs;
             const vPct = Math.max(0, Math.min(100, (1 - timers.verdictElapsedMs / timers.verdictDurationMs) * 100));
@@ -6450,7 +6238,6 @@
          EVENT BINDINGS & RESILIENT INITIALIZATION
          ===================================================================== */
       function bindAllEvents() {
-        // Splash screen immediate dismissal (click/tap anywhere, skip buttons, or Space/Enter/Escape)
         const splashEl = document.getElementById("splashScreen");
         const splashCard = document.getElementById("splashCard");
         const splashSkipBtn = document.getElementById("splashSkipBtn");
@@ -6634,11 +6421,9 @@
       } catch (initErr) {
         console.error("VexilloPie initialization warning:", initErr);
       } finally {
-        // Always start requestAnimationFrame loop and guarantee splash never stays stuck
         timers.lastFrameNow = performance.now();
         timers.rafId = requestAnimationFrame(tickLoop);
 
-        // Hard safety net: if splash is somehow still active past SPLASH_DURATION_MS + 600ms, dismiss
         setTimeout(() => {
           if (timers.splashActive && !timers.splashDismissed) {
             dismissSplashAndStart(true);
