@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.35.00</title>
+<title>VexilloPie v1.37.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.35.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
+     VEXILLOPIE v1.37.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -431,7 +431,7 @@
   }
 
   /* ==========================================================================
-     GAMEPLAY VIEW — COMPACT HUD, STIMULUS, HEX BADGES & 2x2 ANSWER GRID
+     GAMEPLAY VIEW — 2X (100% LARGER) GAME BOARD TYPOGRAPHY & 2x2 ANSWER GRID
      ========================================================================== */
   .game-wrap {
     flex: 1 1 auto;
@@ -446,11 +446,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: clamp(4px, 1.5vw, 8px);
+    gap: clamp(4px, 1.4vw, 8px);
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-sm);
-    padding: clamp(5px, 1.3vw, 7px) clamp(6px, 1.8vw, 9px);
+    padding: clamp(5px, 1.3vw, 8px) clamp(6px, 1.6vw, 10px);
   }
 
   .hud-btn {
@@ -471,9 +471,19 @@
     cursor: not-allowed;
   }
 
-  .hud-stats {
-    font-size: clamp(0.68rem, 2.3cqi, 0.82rem);
+  #gameView .hud-btn {
+    height: auto;
+    min-height: clamp(36px, 9.2cqi, 46px);
+    padding: clamp(5px, 1.2vw, 8px) clamp(8px, 2.2vw, 13px);
+    font-size: clamp(1.15rem, 3.6cqi, 1.56rem);
     font-weight: 800;
+    line-height: 1.12;
+  }
+
+  .hud-stats {
+    font-size: clamp(1.24rem, 4.1cqi, 1.64rem);
+    font-weight: 850;
+    line-height: 1.12;
     color: #e0f2fe;
     text-align: center;
     white-space: nowrap;
@@ -491,7 +501,7 @@
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: var(--radius-lg);
-    padding: clamp(7px, 2vw, 11px);
+    padding: clamp(7px, 1.8vw, 11px);
     box-shadow: var(--shadow-lg);
   }
 
@@ -500,9 +510,10 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    font-size: clamp(0.6rem, 1.9cqi, 0.7rem);
-    font-weight: 800;
-    letter-spacing: 0.04em;
+    font-size: clamp(1.1rem, 3.3cqi, 1.4rem);
+    font-weight: 850;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #7dd3fc;
   }
@@ -516,20 +527,20 @@
   .q-prompt {
     margin: 0;
     text-align: center;
-    font-size: clamp(0.98rem, 3.8vw, 1.22rem);
-    font-weight: 800;
-    line-height: 1.25;
+    font-size: clamp(1.65rem, 5.2vw, 2.25rem);
+    font-weight: 850;
+    line-height: 1.18;
     color: #ffffff;
   }
 
   .stimulus-wrap {
     flex: 1 1 auto;
-    min-height: 96px;
+    min-height: 88px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(5px, 1.4vw, 8px);
+    gap: clamp(5px, 1.3vw, 8px);
   }
 
   .compare-pair {
@@ -560,14 +571,14 @@
     position: absolute;
     top: 6px;
     left: 8px;
-    font-size: clamp(0.62rem, 2vw, 0.72rem);
+    font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
     font-weight: 850;
     color: var(--text-muted);
-    background: rgba(15, 31, 62, 0.82);
-    border: 1px solid rgba(148, 184, 255, 0.2);
-    border-radius: 6px;
-    padding: 1px 6px;
-    line-height: 1.25;
+    background: rgba(15, 31, 62, 0.86);
+    border: 1px solid rgba(148, 184, 255, 0.24);
+    border-radius: 7px;
+    padding: 2px 8px;
+    line-height: 1.15;
   }
 
   .compare-slot.correct-pick {
@@ -589,18 +600,19 @@
 
   .compare-caption {
     display: none;
-    font-size: clamp(0.84rem, 2.8vw, 1.04rem);
+    font-size: clamp(1.45rem, 4.4cqi, 1.95rem);
     font-weight: 850;
-    line-height: 1.2;
+    line-height: 1.16;
     text-align: center;
     max-width: 100%;
+    word-break: break-word;
     transition: color 0.16s ease, transform 0.16s ease;
   }
 
   .compare-caption.revealed {
     display: block;
-    font-size: clamp(0.9rem, 3.1vw, 1.12rem);
-    padding: 2px 6px;
+    font-size: clamp(1.52rem, 4.6cqi, 2.08rem);
+    padding: 3px 6px;
     border-radius: 8px;
   }
 
@@ -624,15 +636,15 @@
   }
 
   .pie-lg {
-    width: clamp(176px, min(56cqi, calc(var(--vh) * 34)), 276px);
-    height: clamp(176px, min(56cqi, calc(var(--vh) * 34)), 276px);
-    max-height: 36dvh;
+    width: clamp(164px, min(52cqi, calc(var(--vh) * 31)), 256px);
+    height: clamp(164px, min(52cqi, calc(var(--vh) * 31)), 256px);
+    max-height: 33dvh;
   }
 
   .pie-md {
-    width: clamp(142px, min(44cqi, calc(var(--vh) * 26)), 214px);
-    height: clamp(142px, min(44cqi, calc(var(--vh) * 26)), 214px);
-    max-height: 29dvh;
+    width: clamp(134px, min(42cqi, calc(var(--vh) * 24)), 202px);
+    height: clamp(134px, min(42cqi, calc(var(--vh) * 24)), 202px);
+    max-height: 26dvh;
   }
 
   .pie-sm {
@@ -644,8 +656,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: clamp(4px, 1.1vw, 6px);
-    max-height: clamp(46px, calc(var(--vh) * 8.5), 66px);
+    gap: clamp(4px, 1.1vw, 7px);
+    max-height: clamp(64px, calc(var(--vh) * 12.5), 104px);
     overflow-y: auto;
     padding: 0 2px;
     width: 100%;
@@ -654,13 +666,14 @@
   .hex-pill {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px clamp(5px, 1.5vw, 7px);
+    gap: 6px;
+    padding: 3px clamp(7px, 1.8vw, 10px);
     border-radius: 999px;
     background: rgba(7, 15, 32, 0.88);
-    border: 1px solid rgba(148, 184, 255, 0.2);
-    font-size: clamp(0.58rem, 1.85cqi, 0.68rem);
-    font-weight: 700;
+    border: 1px solid rgba(148, 184, 255, 0.22);
+    font-size: clamp(1.06rem, 3.1cqi, 1.36rem);
+    font-weight: 800;
+    line-height: 1.15;
     color: #e2e8f0;
     cursor: pointer;
     white-space: nowrap;
@@ -673,10 +686,10 @@
   }
 
   .hex-dot {
-    width: clamp(7px, 2cqi, 9px);
-    height: clamp(7px, 2cqi, 9px);
+    width: clamp(12px, 3cqi, 16px);
+    height: clamp(12px, 3cqi, 16px);
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
     flex: 0 0 auto;
   }
 
@@ -694,8 +707,8 @@
   }
 
   .flag-frame.stim {
-    width: clamp(148px, min(54cqi, calc(var(--vh) * 22)), 220px);
-    height: clamp(92px, min(34cqi, calc(var(--vh) * 14.5)), 138px);
+    width: clamp(148px, min(54cqi, calc(var(--vh) * 21)), 220px);
+    height: clamp(92px, min(34cqi, calc(var(--vh) * 14)), 138px);
   }
 
   .flag-frame.tile {
@@ -722,8 +735,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    background: rgba(7, 15, 34, 0.86);
+    gap: 5px;
+    background: rgba(7, 15, 34, 0.88);
     backdrop-filter: blur(8px);
     padding: 6px;
     text-align: center;
@@ -737,13 +750,14 @@
 
   .peel-btn {
     margin-top: 2px;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
     border: 1px solid #7dd3fc;
-    background: rgba(14, 165, 233, 0.25);
+    background: rgba(14, 165, 233, 0.28);
     color: #ffffff;
-    font-size: clamp(0.62rem, 2cqi, 0.72rem);
-    font-weight: 800;
+    font-size: clamp(1.12rem, 3.2cqi, 1.44rem);
+    font-weight: 850;
+    line-height: 1.15;
     cursor: pointer;
   }
 
@@ -752,30 +766,32 @@
     background: rgba(8, 18, 38, 0.9);
     border: 1px solid rgba(125, 211, 252, 0.34);
     border-radius: var(--radius-sm);
-    padding: clamp(9px, 2.2vw, 14px) clamp(10px, 2.6vw, 16px);
-    font-size: clamp(1.08rem, 4.1vw, 1.48rem);
-    font-weight: 800;
-    line-height: 1.32;
-    letter-spacing: -0.01em;
+    padding: clamp(8px, 2vw, 13px) clamp(10px, 2.4vw, 15px);
+    font-size: clamp(1.65rem, 4.9cqi, 2.35rem);
+    font-weight: 850;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
     color: #ffffff;
     text-align: center;
     text-wrap: balance;
+    word-break: break-word;
   }
 
   .clue-box .clue-region {
     color: #7dd3fc;
-    font-weight: 850;
+    font-weight: 900;
   }
 
   .peel-clue-text {
-    font-size: clamp(0.96rem, 3.5vw, 1.24rem);
-    font-weight: 800;
-    line-height: 1.28;
+    font-size: clamp(1.42rem, 4.2cqi, 1.92rem);
+    font-weight: 850;
+    line-height: 1.16;
     color: #ffffff;
     text-wrap: balance;
+    word-break: break-word;
   }
 
-  /* STRICT 2x2 ANSWER GRID */
+  /* STRICT 2x2 ANSWER GRID — 2X ANSWER PILL FONTS */
   .answers-grid {
     flex: 0 0 auto;
     display: grid;
@@ -789,9 +805,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(3px, 1vw, 6px);
-    min-height: clamp(58px, calc(var(--vh) * 9.2), 82px);
-    padding: clamp(6px, 1.6vw, 10px) clamp(6px, 1.8vw, 10px);
+    gap: clamp(3px, 0.9vw, 6px);
+    min-height: clamp(66px, calc(var(--vh) * 10.2), 94px);
+    padding: clamp(6px, 1.5vw, 10px) clamp(7px, 1.8vw, 11px) clamp(6px, 1.5vw, 10px) clamp(24px, 6cqi, 32px);
     border-radius: var(--radius-md);
     border: 1.5px solid rgba(148, 184, 255, 0.22);
     background: rgba(11, 23, 48, 0.92);
@@ -802,8 +818,8 @@
   }
 
   .ans-pill.name-only {
-    min-height: clamp(48px, calc(var(--vh) * 7.4), 68px);
-    padding: clamp(7px, 1.8vw, 10px) clamp(8px, 2.2vw, 12px) clamp(7px, 1.8vw, 10px) clamp(18px, 5cqi, 24px);
+    min-height: clamp(58px, calc(var(--vh) * 8.6), 82px);
+    padding: clamp(7px, 1.6vw, 11px) clamp(8px, 2vw, 12px) clamp(7px, 1.6vw, 11px) clamp(24px, 6cqi, 34px);
   }
 
   .ans-pill:active:not(:disabled) {
@@ -835,19 +851,21 @@
 
   .ans-slot-tag {
     position: absolute;
-    top: 5px;
-    left: 7px;
-    font-size: clamp(0.58rem, 1.8cqi, 0.68rem);
-    font-weight: 850;
+    top: 6px;
+    left: 8px;
+    font-size: clamp(1.06rem, 3cqi, 1.36rem);
+    font-weight: 900;
+    line-height: 1.1;
     color: var(--text-muted);
   }
 
   .ans-label {
-    font-size: clamp(0.7rem, 2.35cqi, 0.86rem);
-    font-weight: 800;
-    line-height: 1.2;
+    font-size: clamp(1.36rem, 4.1cqi, 1.78rem);
+    font-weight: 850;
+    line-height: 1.14;
     text-align: center;
     max-width: 100%;
+    word-break: break-word;
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -860,14 +878,23 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 20px;
-    font-size: clamp(0.62rem, 2cqi, 0.72rem);
+    min-height: 26px;
+    font-size: clamp(1.1rem, 3.2cqi, 1.42rem);
+    font-weight: 800;
+    line-height: 1.15;
     color: var(--text-muted);
+  }
+
+  #gameView #nextNowBtn {
+    height: auto !important;
+    min-height: 30px;
+    padding: 3px 10px !important;
+    font-size: clamp(1.08rem, 3.1cqi, 1.36rem) !important;
   }
 
   .advance-track {
     flex: 1 1 auto;
-    height: 4px;
+    height: 5px;
     border-radius: 999px;
     background: rgba(148, 184, 255, 0.16);
     overflow: hidden;
@@ -1229,15 +1256,6 @@
     gap: 6px;
   }
 
-  .splash-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: clamp(0.66rem, 2.1vw, 0.78rem);
-    font-weight: 700;
-    color: var(--text-muted);
-  }
-
   .splash-bar {
     width: 100%;
     height: 6px;
@@ -1272,11 +1290,13 @@
       --stage-gap: 4px;
     }
     .clue-box {
-      font-size: clamp(0.92rem, 2.6vw, 1.14rem);
+      font-size: clamp(1.32rem, 3.6vw, 1.72rem);
       padding: 6px 10px;
+      line-height: 1.15;
     }
     .peel-clue-text {
-      font-size: clamp(0.84rem, 2.3vw, 1.02rem);
+      font-size: clamp(1.18rem, 3.2vw, 1.54rem);
+      line-height: 1.14;
     }
     .hero-sub,
     .mode-sub {
@@ -1334,6 +1354,14 @@
       grid-column: 1 / -1;
       padding: 4px 7px;
     }
+    #gameView .hud-btn {
+      min-height: 30px;
+      padding: 3px 8px;
+      font-size: clamp(1.02rem, 2.7vw, 1.28rem);
+    }
+    .hud-stats {
+      font-size: clamp(1.08rem, 2.9vw, 1.36rem);
+    }
     .quiz-card {
       grid-column: 1 / -1;
       display: grid;
@@ -1345,6 +1373,7 @@
     }
     .q-meta {
       grid-column: 1 / -1;
+      font-size: clamp(0.98rem, 2.5vw, 1.22rem);
     }
     .stimulus-wrap {
       grid-column: 1;
@@ -1359,33 +1388,41 @@
     .advance-bar-wrap {
       grid-column: 1 / -1;
       grid-row: 3;
-      min-height: 16px;
+      min-height: 20px;
+      font-size: clamp(0.98rem, 2.5vw, 1.22rem);
     }
     .pie-lg {
-      width: clamp(118px, calc(var(--vh) * 34), 178px);
-      height: clamp(118px, calc(var(--vh) * 34), 178px);
-      max-height: 42dvh;
+      width: clamp(112px, calc(var(--vh) * 32), 168px);
+      height: clamp(112px, calc(var(--vh) * 32), 168px);
+      max-height: 39dvh;
     }
     .pie-md {
-      width: clamp(102px, calc(var(--vh) * 28), 152px);
-      height: clamp(102px, calc(var(--vh) * 28), 152px);
-      max-height: 34dvh;
+      width: clamp(96px, calc(var(--vh) * 26), 144px);
+      height: clamp(96px, calc(var(--vh) * 26), 144px);
+      max-height: 32dvh;
     }
     .ans-pill {
-      min-height: 44px;
-      padding: 4px 6px;
+      min-height: 46px;
+      padding: 4px 6px 4px 22px;
     }
     .ans-pill.name-only {
-      min-height: 38px;
-      padding: 4px 8px 4px 18px;
+      min-height: 42px;
+      padding: 4px 8px 4px 24px;
     }
-    .clue-box {
-      padding: 6px 10px;
-      font-size: clamp(0.86rem, 2.6vw, 1.04rem);
-      line-height: 1.24;
+    .ans-label {
+      font-size: clamp(1.16rem, 3.1vw, 1.48rem);
+    }
+    .ans-slot-tag {
+      font-size: clamp(0.96rem, 2.4vw, 1.18rem);
+    }
+    .hex-pill {
+      font-size: clamp(0.96rem, 2.4vw, 1.18rem);
+    }
+    .compare-caption.revealed {
+      font-size: clamp(1.24rem, 3.3vw, 1.56rem);
     }
     .clue-box .clue-region {
-      font-size: clamp(0.76rem, 2.2vw, 0.92rem);
+      font-size: clamp(1.22rem, 3.3vw, 1.58rem);
     }
     .splash-canvas-wrap {
       min-height: 110px;
@@ -1404,7 +1441,7 @@
       <span class="brand-title">VexilloPie</span>
     </div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.35.00</span>
+      <span class="status-badge" id="topBadge">v1.37.00</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -1511,7 +1548,7 @@
             <div class="advance-track">
               <div class="advance-fill" id="advanceFill"></div>
             </div>
-            <button type="button" class="hud-btn" id="nextNowBtn" style="height:24px;padding:0 8px;font-size:0.68rem;display:none;">Next →</button>
+            <button type="button" class="hud-btn" id="nextNowBtn" style="display:none;">Next →</button>
           </div>
         </div>
       </div>
@@ -1590,10 +1627,6 @@
     <canvas id="splashCanvas"></canvas>
   </div>
   <div class="splash-footer">
-    <div class="splash-meta">
-      <span id="splashStatusText">Orbiting randomized flags on 3D globe…</span>
-      <span id="splashTimerText">7.0s</span>
-    </div>
     <div class="splash-bar">
       <div class="splash-bar-fill" id="splashBarFill"></div>
     </div>
@@ -3192,7 +3225,6 @@
       const splash = document.getElementById('splashScreen');
       const canvas = document.getElementById('splashCanvas');
       const wrap = document.getElementById('splashCanvasWrap');
-      const timerTxt = document.getElementById('splashTimerText');
       const barFill = document.getElementById('splashBarFill');
       if (!splash || !canvas) return;
 
@@ -3238,8 +3270,6 @@
 
           const elapsed = Math.max(0, now - startedAt);
           const ratio = Math.min(1, elapsed / durationMs);
-          const remainingSec = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
-          if (timerTxt) timerTxt.textContent = `${remainingSec}s`;
           if (barFill) barFill.style.width = `${(ratio * 100).toFixed(1)}%`;
 
           const cx = w * 0.5;
