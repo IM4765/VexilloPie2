@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.28.01</title>
+<title>VexilloPie v1.29.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.28.01 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
+     VEXILLOPIE v1.29.00 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -692,15 +692,20 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 88px;
-    padding: 8px 6px;
+    gap: 6px;
+    min-height: 76px;
+    padding: 10px 10px;
     border-radius: var(--radius-md);
     border: 1.5px solid rgba(148, 184, 255, 0.22);
     background: rgba(11, 23, 48, 0.92);
     color: #f8fafc;
     cursor: pointer;
     transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .ans-pill.name-only {
+    min-height: 64px;
+    padding: 10px 12px 10px 24px;
   }
 
   .ans-pill:active:not(:disabled) {
@@ -732,22 +737,24 @@
 
   .ans-slot-tag {
     position: absolute;
-    top: 5px;
-    left: 7px;
-    font-size: 0.65rem;
+    top: 6px;
+    left: 8px;
+    font-size: 0.66rem;
     font-weight: 850;
     color: var(--text-muted);
   }
 
   .ans-label {
-    font-size: 0.76rem;
-    font-weight: 750;
-    line-height: 1.2;
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.22;
     text-align: center;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 
   .advance-bar-wrap {
@@ -1145,7 +1152,7 @@
       <span class="brand-title">VexilloPie</span>
     </div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.28.01</span>
+      <span class="status-badge" id="topBadge">v1.29.00</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -1908,13 +1915,13 @@
   /* ==========================================================================
      6. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
      ========================================================================== */
-  const STATE_KEY = 'vexillopie_v12801_state';
+  const STATE_KEY = 'vexillopie_v12900_state';
   const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
   const DIFF_CONFIG = {
-    EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showLabels: true, lookalikes: 1 },
-    MEDIUM: { label: 'Med', points: 115, hintCost: 15, maxHints: 3, showLabels: false, lookalikes: 2 },
-    HARD: { label: 'Hard', points: 135, hintCost: 20, maxHints: 3, showLabels: false, lookalikes: 2 },
-    EXPERT: { label: 'Exp', points: 165, hintCost: 0, maxHints: 0, showLabels: false, lookalikes: 3 }
+    EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showFlagThumbInPill: true, lookalikes: 1 },
+    MEDIUM: { label: 'Med', points: 115, hintCost: 15, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
+    HARD: { label: 'Hard', points: 135, hintCost: 20, maxHints: 3, showFlagThumbInPill: false, lookalikes: 2 },
+    EXPERT: { label: 'Exp', points: 165, hintCost: 0, maxHints: 0, showFlagThumbInPill: false, lookalikes: 3 }
   };
 
   let appState = {
@@ -2435,19 +2442,15 @@
 
       if (ansGrid) {
         const slotLetters = ['A', 'B', 'C', 'D'];
+        const showThumbInEasy = Boolean(diffCfg.showFlagThumbInPill) && (effMode === 'PIE2FLAG' || effMode === 'PEEL');
         ansGrid.innerHTML = options.map((opt, oIdx) => {
-          const isFlagChoice = effMode === 'PIE2FLAG' || effMode === 'PEEL';
-          const visualHtml = isFlagChoice
-            ? renderFlagImageHtml(opt, 'tile', '')
-            : `<div class="pie-circle pie-sm" style="background:${buildConicGradient(opt.colors)};"></div>`;
-          const labelHtml = diffCfg.showLabels
-            ? `<span class="ans-label">${opt.name}</span>`
-            : '';
+          const pillCls = showThumbInEasy ? 'ans-pill' : 'ans-pill name-only';
+          const thumbHtml = showThumbInEasy ? renderFlagImageHtml(opt, 'tile', '') : '';
           return `
-            <button type="button" class="ans-pill" data-ans-id="${opt.id}">
+            <button type="button" class="${pillCls}" data-ans-id="${opt.id}">
               <span class="ans-slot-tag">${slotLetters[oIdx] || ''}</span>
-              ${visualHtml}
-              ${labelHtml}
+              ${thumbHtml}
+              <span class="ans-label">${opt.name}</span>
             </button>
           `;
         }).join('');
