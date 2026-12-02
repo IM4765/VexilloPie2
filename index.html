@@ -1,1221 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
+<!-- ... existing code ... -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.24.00</title>
+<title>VexilloPie v1.26.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.24.00 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
+     VEXILLOPIE v1.26.00 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
      ========================================================================== */
-  :root {
-    --bg-0: #060d1c;
-    --bg-1: #0b162d;
-    --bg-2: #112142;
-    --card: rgba(15, 29, 58, 0.9);
-    --card-2: rgba(20, 39, 77, 0.92);
-    --border: rgba(125, 165, 235, 0.22);
-    --border-strong: rgba(56, 189, 248, 0.55);
-    --text: #f3f7ff;
-    --muted: #9db1d4;
-    --accent: #38bdf8;
-    --accent-2: #22d3ee;
-    --ok: #22c55e;
-    --ok-bg: rgba(34, 197, 94, 0.18);
-    --bad: #ef4444;
-    --bad-bg: rgba(239, 68, 68, 0.18);
-    --warn: #f59e0b;
-    --radius-lg: 16px;
-    --radius-md: 12px;
-    --radius-sm: 9px;
-    --top-h: 52px;
-  }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    min-height: 100dvh;
-    background: radial-gradient(circle at 50% 0%, #132952 0%, var(--bg-0) 68%);
-    color: var(--text);
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow-x: hidden;
-    overscroll-behavior: none;
-  }
-
-  button, select, input {
-    font-family: inherit;
-    color: inherit;
-  }
-
-  button {
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--card);
-    border-radius: var(--radius-md);
-    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  button:active {
-    transform: scale(0.982);
-  }
-
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  /* Fullscreen WebView fallback when native Fullscreen API is unavailable */
-  body.vp-pseudo-fullscreen {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    overflow-y: auto;
-    z-index: 900;
-  }
-
-  /* ==========================================================================
-     7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
-     ========================================================================== */
-  #splashScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 800;
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-    background: radial-gradient(circle at 50% 42%, #142f63 0%, #071126 62%, #040914 100%);
-  }
-
-  #splashScreen.open {
-    display: flex;
-  }
-
-  .splash-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 44px;
-  }
-
-  .splash-brand {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin: 0 auto;
-    padding-left: 44px;
-  }
-
-  .splash-title {
-    font-size: clamp(1.45rem, 6.2vw, 2.05rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 55%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .splash-ver {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--accent);
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    padding: 2px 7px;
-    border-radius: 999px;
-  }
-
-  .splash-skip {
-    padding: 8px 12px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    background: rgba(17, 33, 66, 0.85);
-    border-color: var(--border-strong);
-    white-space: nowrap;
-  }
-
-  .splash-stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 260px;
-    width: 100%;
-    margin: 8px 0;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  #splashCanvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .splash-foot {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .splash-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-
-  .splash-track {
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-  }
-
-  .splash-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: width 0.08s linear;
-  }
-
-  /* ==========================================================================
-     FULL-VIEWPORT SHELL & TOPBAR
-     ========================================================================== */
-  .app-shell {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: 100dvh;
-    max-width: 920px;
-    margin: 0 auto;
-    padding: max(6px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-    gap: 8px;
-  }
-
-  .topbar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--top-h);
-    padding: 4px 8px;
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-  }
-
-  .top-left, .top-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .top-center {
-    text-align: center;
-    font-size: clamp(1.15rem, 4.8vw, 1.5rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #ffffff 10%, #7dd3fc 60%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    background: var(--bg-2);
-  }
-
-  .live-pill {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #bae6fd;
-    white-space: nowrap;
-  }
-
-  .burger-btn {
-    width: 38px;
-    height: 36px;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    padding: 0;
-    border-radius: var(--radius-sm);
-    background: var(--bg-2);
-  }
-
-  .burger-line {
-    width: 17px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--text);
-  }
-
-  /* ==========================================================================
-     3-STRIPE HAMBURGER DRAWER
-     ========================================================================== */
-  .drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 600;
-    background: rgba(2, 6, 15, 0.68);
-    display: none;
-  }
-
-  .drawer-backdrop.open {
-    display: block;
-  }
-
-  .drawer-panel {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 610;
-    width: min(320px, 86vw);
-    background: #091327;
-    border-left: 1px solid var(--border-strong);
-    padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-    transform: translateX(100%);
-    transition: transform 0.2s ease;
-  }
-
-  .drawer-panel.open {
-    transform: translateX(0);
-  }
-
-  .drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .drawer-title {
-    font-size: 1rem;
-    font-weight: 800;
-  }
-
-  .drawer-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-
-  .drawer-btn {
-    width: 100%;
-    text-align: left;
-    padding: 10px 12px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    background: var(--bg-2);
-  }
-
-  .drawer-select {
-    width: 100%;
-    padding: 9px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--bg-2);
-    font-size: 0.84rem;
-  }
-
-  .diff-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-  }
-
-  .diff-chip {
-    padding: 8px 4px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-align: center;
-    background: var(--bg-2);
-  }
-
-  .diff-chip.active {
-    background: rgba(56, 189, 248, 0.24);
-    border-color: var(--accent);
-    color: #ffffff;
-  }
-
-  /* ==========================================================================
-     VIEWS (LOBBY, GAMEPLAY, SCORECARD, ATLAS)
-     ========================================================================== */
-  .view-section {
-    display: none;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .view-section.active {
-    display: flex;
-  }
-
-  /* LOBBY */
-  .stats-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .stat-box {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 8px 6px;
-    text-align: center;
-  }
-
-  .stat-val {
-    font-size: clamp(0.84rem, 3.3vw, 1.05rem);
-    font-weight: 800;
-    color: #ffffff;
-    white-space: nowrap;
-  }
-
-  .stat-lbl {
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    margin-top: 2px;
-  }
-
-  .filter-bar {
-    display: grid;
-    grid-template-columns: 1.35fr auto;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .subset-select {
-    width: 100%;
-    height: 38px;
-    padding: 0 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.82rem;
-    font-weight: 600;
-  }
-
-  .diff-mini-group {
-    display: flex;
-    gap: 4px;
-  }
-
-  .diff-mini-btn {
-    padding: 8px 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: var(--card);
-  }
-
-  .diff-mini-btn.active {
-    background: rgba(56, 189, 248, 0.24);
-    border-color: var(--accent);
-  }
-
-  .modes-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    flex: 1 1 auto;
-    align-content: stretch;
-  }
-
-  .mode-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    padding: 10px 11px;
-    text-align: left;
-    background: var(--card);
-    min-height: 68px;
-  }
-
-  .mode-card.weak-wide {
-    grid-column: 1 / -1;
-    min-height: 56px;
-  }
-
-  .mode-card.selected {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(17, 33, 66, 0.95));
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-  }
-
-  .mode-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.9rem;
-    font-weight: 800;
-  }
-
-  .mode-sub {
-    font-size: 0.73rem;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .lobby-actions {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 7px;
-    margin-top: auto;
-  }
-
-  .start-btn {
-    padding: 12px 14px;
-    font-size: 0.95rem;
-    font-weight: 800;
-    background: linear-gradient(90deg, #0284c7, #06b6d4);
-    border-color: #7dd3fc;
-    color: #ffffff;
-  }
-
-  .sec-action-btn {
-    padding: 11px 8px;
-    font-size: 0.84rem;
-    font-weight: 700;
-    background: var(--card-2);
-  }
-
-  /* ==========================================================================
-     GAMEPLAY HUD, STIMULUS & STRICT 2x2 ANSWER GRID
-     ========================================================================== */
-  .quiz-hud {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px 8px;
-    border-radius: var(--radius-md);
-    background: var(--card);
-    border: 1px solid var(--border);
-  }
-
-  .hud-btn {
-    padding: 7px 10px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: var(--bg-2);
-    white-space: nowrap;
-  }
-
-  .hud-stats {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #e2e8f0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .quiz-card {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px;
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    border: 1px solid var(--border);
-  }
-
-  .q-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .q-prompt {
-    text-align: center;
-    font-size: clamp(0.95rem, 4vw, 1.18rem);
-    font-weight: 800;
-    line-height: 1.25;
-    margin: 0;
-  }
-
-  .stimulus-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 132px;
-  }
-
-  .flag-frame {
-    position: relative;
-    width: min(230px, 64vw);
-    aspect-ratio: 3 / 2;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: #0d1b36;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  }
-
-  .flag-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .flag-frame.peel-blur img {
-    filter: blur(12px) saturate(0.6);
-    transform: scale(1.08);
-  }
-
-  .flag-frame.peel-mid img {
-    filter: blur(4px) saturate(0.85);
-    transform: scale(1.03);
-  }
-
-  .pie-disc {
-    width: clamp(112px, 31vw, 148px);
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-    flex-shrink: 0;
-  }
-
-  .hex-pills {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    max-width: 100%;
-  }
-
-  .hex-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 7px;
-    border-radius: 999px;
-    background: var(--bg-2);
-    border: 1px solid var(--border);
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #e2e8f0;
-  }
-
-  .hex-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    flex-shrink: 0;
-  }
-
-  .hint-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .hint-line {
-    padding: 6px 9px;
-    border-radius: var(--radius-sm);
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    font-size: 0.75rem;
-    color: #fde68a;
-  }
-
-  .feedback-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .feedback-banner.show.ok {
-    display: flex;
-    background: var(--ok-bg);
-    border: 1px solid var(--ok);
-    color: #bbf7d0;
-  }
-
-  .feedback-banner.show.bad {
-    display: flex;
-    background: var(--bad-bg);
-    border: 1px solid var(--bad);
-    color: #fecaca;
-  }
-
-  .advance-bar {
-    height: 3px;
-    width: 100%;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    overflow: hidden;
-    display: none;
-  }
-
-  .advance-bar.active {
-    display: block;
-  }
-
-  .advance-fill {
-    height: 100%;
-    width: 100%;
-    background: var(--accent);
-    transform-origin: left center;
-  }
-
-  @keyframes shrinkBar {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0); }
-  }
-
-  /* STRICT 2x2 ANSWER GRID */
-  .grid-2x2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .ans-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 98px;
-    padding: 8px;
-    background: var(--bg-2);
-    border: 1.5px solid var(--border);
-  }
-
-  .ans-slot-badge {
-    position: absolute;
-    top: 6px;
-    left: 7px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    color: var(--muted);
-    background: rgba(6, 13, 28, 0.72);
-    padding: 1px 6px;
-    border-radius: 999px;
-  }
-
-  .ans-flag-img {
-    width: min(110px, 100%);
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .ans-pie {
-    width: 66px;
-    height: 66px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    flex-shrink: 0;
-  }
-
-  .ans-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-align: center;
-    line-height: 1.2;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-
-  .ans-card.state-correct {
-    background: var(--ok-bg);
-    border-color: var(--ok);
-    box-shadow: 0 0 0 1px var(--ok);
-  }
-
-  .ans-card.state-wrong {
-    background: var(--bad-bg);
-    border-color: var(--bad);
-    box-shadow: 0 0 0 1px var(--bad);
-  }
-
-  .ans-verdict {
-    font-size: 0.65rem;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 999px;
-  }
-
-  .ans-card.state-correct .ans-verdict {
-    background: var(--ok);
-    color: #041309;
-  }
-
-  .ans-card.state-wrong .ans-verdict {
-    background: var(--bad);
-    color: #ffffff;
-  }
-
-  /* ==========================================================================
-     SCORECARD & ATLAS VIEWS
-     ========================================================================== */
-  .panel-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .panel-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .panel-title {
-    font-size: 1rem;
-    font-weight: 800;
-    margin: 0;
-  }
-
-  .score-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .round-log {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 54dvh;
-    overflow-y: auto;
-  }
-
-  .round-item {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 8px;
-    padding: 8px;
-    border-radius: var(--radius-md);
-    background: var(--bg-2);
-    border: 1px solid var(--border);
-  }
-
-  .round-item.ok {
-    border-left: 4px solid var(--ok);
-  }
-
-  .round-item.bad {
-    border-left: 4px solid var(--bad);
-  }
-
-  .atlas-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .atlas-search {
-    width: 100%;
-    padding: 9px 11px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--bg-2);
-    font-size: 0.85rem;
-  }
-
-  .hex-filter-row {
-    display: flex;
-    gap: 5px;
-    overflow-x: auto;
-    padding-bottom: 3px;
-  }
-
-  .hex-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: var(--bg-2);
-    white-space: nowrap;
-  }
-
-  .hex-chip.active {
-    border-color: var(--accent);
-    background: rgba(56, 189, 248, 0.24);
-  }
-
-  .atlas-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  @media (min-width: 640px) {
-    .atlas-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .atlas-card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px;
-    text-align: left;
-    background: var(--bg-2);
-  }
-
-  .atlas-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .atlas-thumb {
-    width: 68px;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    border-radius: 5px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .atlas-mini-pie {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.25);
-    flex-shrink: 0;
-  }
-
-  .atlas-name {
-    font-size: 0.8rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .atlas-cat {
-    font-size: 0.68rem;
-    color: var(--muted);
-  }
-
-  /* ==========================================================================
-     DETAIL MODAL & 2-SECOND TOAST
-     ========================================================================== */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 700;
-    background: rgba(2, 6, 15, 0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-box {
-    width: 100%;
-    max-width: 520px;
-    max-height: 88dvh;
-    overflow-y: auto;
-    background: #0b1730;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .modal-flag-img {
-    width: 100%;
-    max-height: 190px;
-    object-fit: contain;
-    border-radius: var(--radius-sm);
-    background: #060e1f;
-    border: 1px solid var(--border);
-  }
-
-  .modal-pie {
-    width: 108px;
-    height: 108px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    margin: 0 auto;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .hex-pill.highlighted {
-    border-color: #ffffff;
-    background: rgba(56, 189, 248, 0.3);
-    transform: scale(1.04);
-  }
-
-  .similar-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .similar-btn {
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.7rem;
-    background: var(--bg-2);
-  }
-
-  .vp-toast {
-    position: fixed;
-    left: 50%;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    transform: translate(-50%, 16px);
-    z-index: 850;
-    max-width: min(92vw, 440px);
-    padding: 9px 14px;
-    border-radius: 999px;
-    background: rgba(15, 29, 58, 0.96);
-    border: 1px solid var(--accent);
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-align: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-  }
-
-  .vp-toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-</style>
-</head>
-<body>
+<!-- ... existing code ... -->
   <!-- 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN -->
   <div id="splashScreen" class="open" role="dialog" aria-label="VexilloPie Splash">
     <div class="splash-head">
       <div class="splash-brand">
         <div class="splash-title">VexilloPie</div>
-        <span class="splash-ver">v1.24.00</span>
+        <span class="splash-ver">v1.26.00</span>
       </div>
       <button type="button" class="splash-skip" id="splashSkipBtn">Enter / Skip →</button>
     </div>
 
     <div class="splash-stage">
-      <canvas id="splashCanvas"></canvas>
-    </div>
-
-    <div class="splash-foot">
-      <div class="splash-meta">
-        <span id="splashSubsetCaption">Orbiting 14 shuffled banners...</span>
-        <span id="splashTimerText">7.0s</span>
-      </div>
-      <div class="splash-track">
-        <div class="splash-fill" id="splashProgressFill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3-STRIPE HAMBURGER MENU DRAWER -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer-panel" id="drawerPanel" aria-label="Menu">
-    <div class="drawer-head">
-      <span class="drawer-title">Menu</span>
-      <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="Close">✕</button>
-    </div>
-
-    <div class="drawer-label">Navigation</div>
-    <button type="button" class="drawer-btn" id="navLobbyBtn">🏠 Lobby</button>
-    <button type="button" class="drawer-btn" id="navAtlasBtn">🗺️ Flag Atlas</button>
-    <button type="button" class="drawer-btn" id="navScorecardBtn">📊 Scorecard</button>
-    <button type="button" class="drawer-btn" id="navSplashBtn">🌐 Replay 7s Globe</button>
-
-    <div class="drawer-label">Subset</div>
-    <select id="drawerCategorySelect" class="drawer-select" aria-label="Subset"></select>
-
-    <div class="drawer-label">Difficulty</div>
-    <div class="diff-row" id="drawerDiffRow">
-      <button type="button" class="diff-chip" data-diff="EASY">Easy</button>
-      <button type="button" class="diff-chip" data-diff="MEDIUM">Med</button>
-      <button type="button" class="diff-chip" data-diff="HARD">Hard</button>
-      <button type="button" class="diff-chip" data-diff="EXPERT">Exp</button>
-    </div>
-
-    <div class="drawer-label">Display, Feedback &amp; Data</div>
-    <button type="button" class="drawer-btn" id="toggleFullscreenBtn">⛶ Fullscreen: Off</button>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-      <button type="button" class="drawer-btn" id="toggleSoundBtn">🔊 Sound: On</button>
-      <button type="button" class="drawer-btn" id="toggleHapticsBtn">📳 Haptics: On</button>
-    </div>
-    <button type="button" class="drawer-btn" id="clearImgCacheBtn">🗑️ Clear Image Cache</button>
-  </aside>
-
-  <!-- MAIN FULL-VIEWPORT SHELL -->
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="top-left">
-        <button type="button" class="icon-btn" id="topGlobeBtn" title="Replay 7s Globe">🌐</button>
-        <button type="button" class="icon-btn" id="topFullscreenBtn" title="Toggle Fullscreen">⛶</button>
-      </div>
+<!-- ... existing code ... -->
       <div class="top-center">VexilloPie</div>
       <div class="top-right">
-        <span class="live-pill" id="topStatusPill">v1.24.00</span>
+        <span class="live-pill" id="topStatusPill">v1.26.00</span>
         <button type="button" class="burger-btn" id="burgerBtn" aria-label="Open Menu">
           <span class="burger-line"></span>
-          <span class="burger-line"></span>
-          <span class="burger-line"></span>
-        </button>
-      </div>
-    </header>
-
-    <!-- LOBBY VIEW -->
-    <section id="lobbyView" class="view-section active" aria-label="Lobby">
-      <div class="stats-strip">
-        <div class="stat-box">
-          <div class="stat-val" id="statBest">0</div>
-          <div class="stat-lbl">BEST</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statStreak">0</div>
-          <div class="stat-lbl">STREAK</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statWeak">0</div>
-          <div class="stat-lbl">WEAK</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statDailyDate">--/--/----</div>
-          <div class="stat-lbl">DAILY</div>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <select id="lobbyCategorySelect" class="subset-select" aria-label="Flag Subset"></select>
-        <div class="diff-mini-group" id="lobbyDiffGroup">
-          <button type="button" class="diff-mini-btn" data-diff="EASY">Easy</button>
-          <button type="button" class="diff-mini-btn" data-diff="MEDIUM">Med</button>
-          <button type="button" class="diff-mini-btn" data-diff="HARD">Hard</button>
-          <button type="button" class="diff-mini-btn" data-diff="EXPERT">Exp</button>
-        </div>
-      </div>
-
+<!-- ... existing code ... -->
       <div class="modes-grid" id="modesGrid">
+        <button type="button" class="mode-card" data-mode="PIE2FLAG">
+          <div class="mode-top"><span>🥧</span><span>Pie → Flag</span></div>
+          <div class="mode-sub">Primary mode • Match HEX pie to banner</div>
+        </button>
         <button type="button" class="mode-card" data-mode="FLAG2PIE">
           <div class="mode-top"><span>🚩</span><span>Flag → Pie</span></div>
           <div class="mode-sub">Match flag to distinct HEX pie</div>
-        </button>
-        <button type="button" class="mode-card" data-mode="PIE2FLAG">
-          <div class="mode-top"><span>🥧</span><span>Pie → Flag</span></div>
-          <div class="mode-sub">Match HEX pie to banner</div>
         </button>
         <button type="button" class="mode-card" data-mode="COMPARE">
           <div class="mode-top"><span>⚖️</span><span>Compare 2 Pies</span></div>
           <div class="mode-sub">Entity clue vs two pies</div>
         </button>
-        <button type="button" class="mode-card" data-mode="PEEL">
-          <div class="mode-top"><span>🧩</span><span>Peel-Back</span></div>
-          <div class="mode-sub">Progressive reveal &amp; clues</div>
-        </button>
-        <button type="button" class="mode-card" data-mode="DAILY">
-          <div class="mode-top"><span>📅</span><span>Daily Challenge</span></div>
-          <div class="mode-sub" id="dailyModeSub">Seeded DD/MM/YYYY</div>
-        </button>
-        <button type="button" class="mode-card weak-wide" data-mode="WEAK">
-          <div class="mode-top"><span>🔁</span><span>Weak Flags (Spaced Repetition)</span></div>
-          <div class="mode-sub" id="weakModeSub">0 missed banners saved</div>
-        </button>
-      </div>
-
-      <div class="lobby-actions">
-        <button type="button" class="start-btn" id="startSessionBtn">▶ Start</button>
-        <button type="button" class="sec-action-btn" id="openAtlasBtn">🗺️ Atlas</button>
-        <button type="button" class="sec-action-btn" id="openScoreBtn">📊 Scores</button>
-      </div>
-    </section>
-
+<!-- ... existing code ... -->
     <!-- GAMEPLAY VIEW -->
     <section id="gameView" class="view-section" aria-label="Game">
       <div class="quiz-hud">
@@ -1226,250 +49,223 @@
 
       <div class="quiz-card">
         <div class="q-meta">
-          <span id="qModeSubsetTag">FLAG → PIE • ALL FLAGS</span>
+          <span id="qModeSubsetTag">PIE → FLAG • ALL FLAGS</span>
           <span id="qSlotInfoTag">100 PTS</span>
         </div>
-        <h2 class="q-prompt" id="qPrompt">Select the matching pie</h2>
+        <h2 class="q-prompt" id="qPrompt">Which banner matches this HEX pie?</h2>
 
         <div class="stimulus-wrap" id="stimulusWrap"></div>
-        <div class="hint-stack" id="hintStack"></div>
-
-        <div class="feedback-banner" id="feedbackBanner">
-          <span id="feedbackText"></span>
-          <span id="feedbackPts"></span>
-        </div>
-        <div class="advance-bar" id="advanceBar">
-          <div class="advance-fill" id="advanceFill"></div>
-        </div>
-
-        <div class="grid-2x2" id="optionsGrid"></div>
-      </div>
-    </section>
-
-    <!-- SCORECARD VIEW -->
-    <section id="scorecardView" class="view-section" aria-label="Scorecard">
-      <div class="panel-card">
-        <div class="panel-title-row">
-          <h2 class="panel-title">📊 Scorecard</h2>
-          <button type="button" class="hud-btn" id="scoreBackLobbyBtn">← Lobby</button>
-        </div>
-        <div class="score-summary-grid" id="scoreSummaryGrid"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <button type="button" class="start-btn" id="scoreReplayBtn">▶ Play Again</button>
-          <button type="button" class="sec-action-btn" id="scoreDrillWeakBtn">🔁 Drill Weak</button>
-        </div>
-        <div class="round-log" id="roundLogList"></div>
-      </div>
-    </section>
-
-    <!-- FLAG ATLAS VIEW -->
-    <section id="atlasView" class="view-section" aria-label="Flag Atlas">
-      <div class="panel-card">
-        <div class="panel-title-row">
-          <h2 class="panel-title">🗺️ Flag Atlas</h2>
-          <button type="button" class="hud-btn" id="atlasBackLobbyBtn">← Lobby</button>
-        </div>
-        <div class="atlas-controls">
-          <input type="search" id="atlasSearchInput" class="atlas-search" placeholder="Search name, capital, fact, or #HEX..." />
-          <div class="hex-filter-row" id="hexFilterRow"></div>
-        </div>
-        <div class="atlas-grid" id="atlasGrid"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- FLAG DETAIL MODAL -->
-  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
-    <div class="modal-box" id="detailModalBox">
-      <div class="panel-title-row">
-        <div>
-          <div id="modalTitle" style="font-size:1.05rem;font-weight:800;"></div>
-          <div id="modalSub" style="font-size:0.74rem;color:var(--muted);"></div>
-        </div>
-        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close">✕</button>
-      </div>
-      <img id="modalFlagImg" class="modal-flag-img" alt="" />
-      <div id="modalPie" class="modal-pie"></div>
-      <div class="hex-pills" id="modalHexPills"></div>
-      <div id="modalFact" style="font-size:0.82rem;line-height:1.4;color:#dbeafe;"></div>
-      <div class="drawer-label">Similar Pies (Look-Alikes)</div>
-      <div class="similar-row" id="modalSimilarRow"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button type="button" class="sec-action-btn" id="modalPrevBtn">← Prev</button>
-        <button type="button" class="sec-action-btn" id="modalNextBtn">Next →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2-SECOND TOAST -->
-  <div class="vp-toast" id="vpToast" role="status" aria-live="polite"></div>
-
-  <script>
-  (function () {
-    'use strict';
-
-    /* ========================================================================
-       1. DATE FORMATTER (DD/MM/YYYY), SEEDED RNG, TOAST & AUDIO/HAPTICS
-       ======================================================================== */
-    function formatDateDDMMYYYY(d) {
-      const date = d instanceof Date ? d : new Date();
-      const dd = String(date.getDate()).padStart(2, '0');
-      const mm = String(date.getMonth() + 1).padStart(2, '0');
-      const yyyy = String(date.getFullYear());
-      return `${dd}/${mm}/${yyyy}`;
-    }
-
-    function dailySeedNumber(dateStr) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < dateStr.length; i++) {
-        h ^= dateStr.charCodeAt(i);
-        h = Math.imul(h, 16777619) >>> 0;
-      }
-      return h || 1;
-    }
-
-    function createSeededRng(seed) {
-      let s = (seed >>> 0) || 123456789;
-      return function () {
-        s = (s + 0x6d2b79f5) >>> 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    let toastTimer = null;
-    function showToast(msg, durationMs = 2000) {
-      const el = document.getElementById('vpToast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('show');
-      }, durationMs);
-    }
-
-    let audioCtx = null;
-    function playTone(kind) {
-      if (!appState.soundOn) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        if (kind === 'ok') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(587.33, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.start(now);
-          osc.stop(now + 0.17);
-        } else if (kind === 'bad') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(130, now + 0.2);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.23);
-        } else {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(440, now);
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now);
-          osc.stop(now + 0.07);
-        }
-      } catch (_) {}
-    }
-
-    function triggerHaptic(pattern) {
-      if (!appState.hapticsOn || !navigator.vibrate) return;
-      try { navigator.vibrate(pattern); } catch (_) {}
-    }
-
-    /* ========================================================================
-       2. DEDUPLICATED VEXILLOLOGICAL CATALOG (197 SOVEREIGN + 15 CATEGORIES)
-       Every color (including < 1%) is listed with exact HEX and percentage.
-       ======================================================================== */
+<!-- ... existing code ... -->
     const RAW_FLAGS = [
-      // Sovereign Nations sample + broad representation across regions & palettes
+      // All 197 Sovereign Nations (UN member states + observer states)
       { id: 'AF', name: 'Afghanistan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Taliban.svg', region: 'Central Asia', clue1: 'Landlocked nation in South-Central Asia', clue2: 'Straddles the Hindu Kush mountain range', fact: 'Kabul is its capital; bordered by six countries including Pakistan and Iran.', colors: [['#FFFFFF', 74.0], ['#000000', 25.2], ['#1B5E20', 0.8]] },
       { id: 'AL', name: 'Albania', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Albania.svg', region: 'Balkans', clue1: 'Adriatic and Ionian nation in southeastern Europe', clue2: 'Known as Shqipëria in the Albanian language', fact: 'Tirana is its capital; features a double-headed eagle emblem on a crimson field.', colors: [['#E41E20', 91.5], ['#000000', 8.0], ['#D4AF37', 0.5]] },
       { id: 'DZ', name: 'Algeria', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Algeria.svg', region: 'North Africa', clue1: 'Largest country by area in Africa and the Arab world', clue2: 'Mediterranean coastline north of the Sahara', fact: 'Algiers is its capital; features green and white halves with a red star and crescent.', colors: [['#006233', 48.6], ['#FFFFFF', 46.8], ['#D21034', 4.6]] },
       { id: 'AD', name: 'Andorra', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Andorra.svg', region: 'Pyrenees', clue1: 'Microstate co-principality in the eastern Pyrenees', clue2: 'Catalan is the sole official language', fact: 'Andorra la Vella is its capital; situated between France and Spain.', colors: [['#10069F', 34.0], ['#FEDD00', 34.0], ['#D50032', 31.2], ['#9A3324', 0.5], ['#00843D', 0.3]] },
       { id: 'AO', name: 'Angola', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Angola.svg', region: 'Southern Africa', clue1: 'Portuguese-speaking nation on the Atlantic coast of Southern Africa', clue2: 'Cabinda exclave lies to the north', fact: 'Luanda is its capital; features crimson and black halves with a central industrial emblem.', colors: [['#CC092F', 49.5], ['#000000', 48.8], ['#FFCB00', 1.7]] },
+      { id: 'AG', name: 'Antigua and Barbuda', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Antigua_and_Barbuda.svg', region: 'Caribbean', clue1: 'Twin-island nation in the Eastern Caribbean Leeward Islands', clue2: 'St. John’s is its capital city', fact: 'Rising golden sun over blue sea and black band between red triangles.', colors: [['#CE1126', 44.0], ['#000000', 22.0], ['#0072C6', 18.0], ['#FFFFFF', 15.1], ['#FCD116', 0.9]] },
       { id: 'AR', name: 'Argentina', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Argentina.svg', region: 'South America', clue1: 'Second-largest country in South America', clue2: 'Spans from subtropical north to Patagonian south', fact: 'Buenos Aires is its capital; celeste and white stripes with a golden sun.', colors: [['#74ACDF', 65.8], ['#FFFFFF', 32.8], ['#F6B40E', 1.1], ['#5B3A1E', 0.3]] },
       { id: 'AM', name: 'Armenia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Armenia.svg', region: 'Caucasus', clue1: 'Mountainous republic in the South Caucasus', clue2: 'Yerevan is its capital city', fact: 'Horizontal bands of crimson/red, blue, and apricot/orange.', colors: [['#D90012', 33.3], ['#0033A0', 33.3], ['#F2A800', 33.4]] },
       { id: 'AU', name: 'Australia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Australia.svg', region: 'Oceania', clue1: 'Sovereign country comprising the mainland of the Australian continent and Tasmania', clue2: 'Canberra is its capital city', fact: 'Royal blue ensign with Southern Cross stars and a seven-pointed federation star.', colors: [['#00008B', 78.2], ['#FFFFFF', 14.4], ['#FF0000', 7.4]] },
       { id: 'AT', name: 'Austria', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Austria.svg', region: 'Central Europe', clue1: 'German-speaking landlocked republic in Central Europe', clue2: 'Vienna sits on the Danube River', fact: 'One of the oldest national flag patterns in continuous use: red-white-red.', colors: [['#ED2939', 66.7], ['#FFFFFF', 33.3]] },
       { id: 'AZ', name: 'Azerbaijan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Azerbaijan.svg', region: 'Caucasus', clue1: 'Caspian Sea nation bridging Eastern Europe and Western Asia', clue2: 'Baku is its capital on the Absheron Peninsula', fact: 'Features blue, red, and green horizontal bands with a white crescent and eight-pointed star.', colors: [['#00B5E2', 33.3], ['#EF3340', 32.1], ['#509E2F', 33.3], ['#FFFFFF', 1.3]] },
+      { id: 'BS', name: 'Bahamas', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Bahamas.svg', region: 'Caribbean', clue1: 'Coral archipelago of roughly 700 islands in the Atlantic', clue2: 'Nassau is its capital on New Providence', fact: 'Aquamarine and gold stripes with a solid black hoist triangle.', colors: [['#00778B', 66.6], ['#FFC72C', 16.7], ['#000000', 16.7]] },
+      { id: 'BH', name: 'Bahrain', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bahrain.svg', region: 'Persian Gulf', clue1: 'Island kingdom in the Persian Gulf connected by causeway to Saudi Arabia', clue2: 'Manama is its capital city', fact: 'White hoist band and crimson fly divided by five sawtooth points.', colors: [['#CE1126', 75.0], ['#FFFFFF', 25.0]] },
+      { id: 'BD', name: 'Bangladesh', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bangladesh.svg', region: 'South Asia', clue1: 'South Asian nation in the Ganges-Brahmaputra delta', clue2: 'Dhaka is its capital city', fact: 'Bottle-green field with an off-center red sun disc.', colors: [['#006A4E', 84.0], ['#F42A41', 16.0]] },
+      { id: 'BB', name: 'Barbados', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Barbados.svg', region: 'Caribbean', clue1: 'Eastern Caribbean island nation east of the Windward Islands', clue2: 'Bridgetown is its capital city', fact: 'Ultramarine and gold vertical bands with a black trident head.', colors: [['#00267F', 66.6], ['#FFC726', 31.8], ['#000000', 1.6]] },
+      { id: 'BY', name: 'Belarus', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Belarus.svg', region: 'Eastern Europe', clue1: 'Landlocked country in Eastern Europe bordering Poland and Lithuania', clue2: 'Minsk is its capital city', fact: 'Red upper band, green lower band, and a red-on-white traditional ornament at hoist.', colors: [['#C8313E', 62.0], ['#4AA657', 28.0], ['#FFFFFF', 9.2], ['#B22222', 0.8]] },
       { id: 'BE', name: 'Belgium', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Belgium.svg', region: 'Western Europe', clue1: 'Low Country in Western Europe bordering the North Sea', clue2: 'Brussels hosts major European institutions', fact: 'Vertical tricolor of black, yellow, and red.', colors: [['#000000', 33.3], ['#FDDA24', 33.3], ['#EF3340', 33.4]] },
+      { id: 'BZ', name: 'Belize', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Belize.svg', region: 'Central America', clue1: 'Caribbean coast nation in Central America with a famous barrier reef', clue2: 'Belmopan is its capital city', fact: 'Royal blue field with red border stripes and a central coat of arms.', colors: [['#003F87', 74.0], ['#D90F19', 18.0], ['#FFFFFF', 6.4], ['#228B22', 0.9], ['#8B4513', 0.7]] },
       { id: 'BJ', name: 'Benin', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Benin.svg', region: 'West Africa', clue1: 'West African nation bordering Togo and Nigeria', clue2: 'Porto-Novo is the official capital; Cotonou is largest', fact: 'Vertical green band at the hoist with yellow and red horizontal stripes.', colors: [['#008751', 33.3], ['#FCD116', 33.3], ['#E8112D', 33.4]] },
       { id: 'BT', name: 'Bhutan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bhutan.svg', region: 'Himalayas', clue1: 'Himalayan kingdom known as Druk Yul', clue2: 'Thimphu is its capital city', fact: 'Diagonally divided saffron yellow and orange-red with a white thunder dragon.', colors: [['#FFCD00', 48.2], ['#FF671F', 48.0], ['#FFFFFF', 3.4], ['#3B4252', 0.4]] },
       { id: 'BO', name: 'Bolivia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bolivia.svg', region: 'South America', clue1: 'High-altitude South American nation with Lake Titicaca', clue2: 'Sucre is constitutional capital; La Paz is seat of government', fact: 'Red, yellow, and green horizontal bands.', colors: [['#D52B1E', 33.3], ['#F9E300', 33.3], ['#007934', 33.4]] },
+      { id: 'BA', name: 'Bosnia and Herzegovina', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bosnia_and_Herzegovina.svg', region: 'Balkans', clue1: 'Dinaric Alps nation in the western Balkans', clue2: 'Sarajevo is its capital city', fact: 'Blue field with a yellow right triangle and row of white stars.', colors: [['#002395', 74.5], ['#FECB00', 21.5], ['#FFFFFF', 4.0]] },
+      { id: 'BW', name: 'Botswana', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Botswana.svg', region: 'Southern Africa', clue1: 'Landlocked nation in Southern Africa encompassing the Okavango Delta', clue2: 'Gaborone is its capital city', fact: 'Cerulean blue field with a central black stripe bordered in white.', colors: [['#75AADB', 77.8], ['#000000', 11.1], ['#FFFFFF', 11.1]] },
       { id: 'BR', name: 'Brazil', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Brazil.svg', region: 'South America', clue1: 'Largest country in Latin America and Lusophone world', clue2: 'Brasília is its planned capital city', fact: 'Green field, yellow diamond, blue celestial globe with stars and motto.', colors: [['#009739', 64.2], ['#FEDD00', 22.4], ['#002776', 11.8], ['#FFFFFF', 1.6]] },
       { id: 'BN', name: 'Brunei', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Brunei.svg', region: 'Southeast Asia', clue1: 'Sultanate on the northern coast of Borneo', clue2: 'Bandar Seri Begawan is its capital', fact: 'Yellow field crossed by white and black diagonal parallelograms with a red crest.', colors: [['#F7E017', 58.0], ['#FFFFFF', 21.0], ['#000000', 19.6], ['#CF142B', 1.4]] },
       { id: 'BG', name: 'Bulgaria', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Bulgaria.svg', region: 'Balkans', clue1: 'Balkan nation along the Black Sea coast', clue2: 'Sofia lies at the foot of Vitosha mountain', fact: 'Horizontal bands of white, green, and red.', colors: [['#FFFFFF', 33.3], ['#00966E', 33.3], ['#D62612', 33.4]] },
+      { id: 'BF', name: 'Burkina Faso', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Burkina_Faso.svg', region: 'West Africa', clue1: 'Landlocked nation in the West African Sahel', clue2: 'Ouagadougou is its capital city', fact: 'Equal red and green horizontal bands with a central yellow five-pointed star.', colors: [['#EF2B2D', 48.6], ['#009E49', 48.6], ['#FCD116', 2.8]] },
+      { id: 'BI', name: 'Burundi', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Burundi.svg', region: 'East Africa', clue1: 'Landlocked Great Lakes nation in East Africa', clue2: 'Gitega is political capital; Bujumbura is economic hub', fact: 'Quartered in red and green by a white saltire with a central white disc and three red stars.', colors: [['#CE1126', 34.0], ['#1EB53A', 34.0], ['#FFFFFF', 31.2], ['#E11D48', 0.8]] },
+      { id: 'CV', name: 'Cabo Verde', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Cape_Verde.svg', region: 'West Africa / Atlantic', clue1: 'Macaronesian archipelago off the coast of West Africa', clue2: 'Praia is its capital on Santiago island', fact: 'Royal blue field with red and white horizontal stripes and a ring of ten yellow stars.', colors: [['#003893', 78.0], ['#FFFFFF', 10.0], ['#CF2027', 8.3], ['#F7D116', 3.7]] },
+      { id: 'KH', name: 'Cambodia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Cambodia.svg', region: 'Southeast Asia', clue1: 'Mainland Southeast Asian kingdom home to Angkor Wat', clue2: 'Phnom Penh is its capital city', fact: 'Blue and red horizontal bands with a white three-towered temple silhouette.', colors: [['#032EA1', 50.0], ['#E00025', 42.2], ['#FFFFFF', 7.8]] },
+      { id: 'CM', name: 'Cameroon', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Cameroon.svg', region: 'Central Africa', clue1: 'Central African nation at the junction of West and Central Africa', clue2: 'Yaoundé is its capital city', fact: 'Vertical green, red, and yellow bands with a yellow star on the central red stripe.', colors: [['#007A5E', 33.3], ['#CE1126', 30.8], ['#FCD116', 35.9]] },
       { id: 'CA', name: 'Canada', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Canada.svg', region: 'North America', clue1: 'Second-largest country by land area in the world', clue2: 'Ottawa is its capital city', fact: 'Red-white-red Canadian pale featuring an 11-pointed red maple leaf.', colors: [['#FF0000', 56.2], ['#FFFFFF', 43.8]] },
+      { id: 'CF', name: 'Central African Republic', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Central_African_Republic.svg', region: 'Central Africa', clue1: 'Landlocked country in north-central Africa', clue2: 'Bangui is its capital city', fact: 'Blue, white, green, and yellow horizontal stripes bisected by a vertical red band and hoist star.', colors: [['#003082', 23.0], ['#FFFFFF', 22.4], ['#289728', 23.0], ['#FFCE00', 23.0], ['#D21034', 8.6]] },
       { id: 'TD', name: 'Chad', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Chad.svg', region: 'Central Africa', clue1: 'Landlocked nation in north-central Africa', clue2: 'N’Djamena is its capital city', fact: 'Vertical tricolor of blue, gold, and red.', colors: [['#002664', 33.3], ['#FECB00', 33.3], ['#C60C30', 33.4]] },
       { id: 'CL', name: 'Chile', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Chile.svg', region: 'South America', clue1: 'Long, narrow country stretching along South America’s Pacific edge', clue2: 'Santiago is its capital city', fact: 'Upper white and lower red halves with a blue canton and white star.', colors: [['#D52B1E', 50.0], ['#FFFFFF', 38.2], ['#0039A6', 11.8]] },
-      { id: 'CN', name: 'China', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_People%27s_Republic_of_China.svg', region: 'East Asia', clue1: 'Most populous or second-most populous nation in East Asia', clue2: 'Beijing is its capital city', fact: 'Red field with one large yellow star and four smaller arcing stars.', colors: [['#DE2910', 95.6], ['#FFDE00', 4.4]] },
+      { id: 'CN', name: 'China', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_People%27s_Republic_of_China.svg', region: 'East Asia', clue1: 'Major East Asian nation with vast geographic diversity', clue2: 'Beijing is its capital city', fact: 'Red field with one large yellow star and four smaller arcing stars.', colors: [['#DE2910', 95.6], ['#FFDE00', 4.4]] },
       { id: 'CO', name: 'Colombia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Colombia.svg', region: 'South America', clue1: 'Borders both the Pacific Ocean and the Caribbean Sea', clue2: 'Bogotá sits high in the Andes', fact: 'Wide yellow upper band above narrower blue and red bands.', colors: [['#FCD116', 50.0], ['#003893', 25.0], ['#CE1126', 25.0]] },
+      { id: 'KM', name: 'Comoros', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Comoros.svg', region: 'Indian Ocean / East Africa', clue1: 'Archipelagic island nation between Madagascar and Mozambique', clue2: 'Moroni is its capital city', fact: 'Yellow, white, red, and blue horizontal bands with a green hoist triangle, crescent, and four stars.', colors: [['#FFC61E', 24.2], ['#FFFFFF', 25.4], ['#EF2B2D', 24.2], ['#003DA5', 24.2], ['#3A75C4', 0.4], ['#239F40', 1.6]] },
+      { id: 'CG', name: 'Congo, Republic of the', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Republic_of_the_Congo.svg', region: 'Central Africa', clue1: 'Central African nation bordering the Congo River and Atlantic Ocean', clue2: 'Brazzaville is its capital city', fact: 'Green and red triangles separated by a diagonal yellow band.', colors: [['#009543', 42.5], ['#FBDE4A', 15.0], ['#DC241F', 42.5]] },
+      { id: 'CD', name: 'Congo, Democratic Republic of the', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Democratic_Republic_of_the_Congo.svg', region: 'Central Africa', clue1: 'Second-largest country in Africa by area in the Congo Basin', clue2: 'Kinshasa is its capital city', fact: 'Sky-blue field with a diagonal red stripe bordered in yellow and a yellow star at the canton.', colors: [['#007FFF', 84.5], ['#F7D618', 6.8], ['#CE1021', 8.7]] },
+      { id: 'CR', name: 'Costa Rica', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Costa_Rica.svg', region: 'Central America', clue1: 'Central American nation between Nicaragua and Panama', clue2: 'San José is its capital city', fact: 'Blue, white, wide red, white, and blue horizontal stripes.', colors: [['#002B7F', 33.4], ['#FFFFFF', 33.2], ['#CE1126', 33.4]] },
+      { id: 'CI', name: 'Côte d\'Ivoire', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ivory_Coast.svg', region: 'West Africa', clue1: 'West African nation along the Gulf of Guinea', clue2: 'Yamoussoukro is official capital; Abidjan is economic center', fact: 'Vertical tricolor of orange, white, and green.', colors: [['#F77F00', 33.3], ['#FFFFFF', 33.3], ['#009E60', 33.4]] },
       { id: 'HR', name: 'Croatia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Croatia.svg', region: 'Adriatic / Balkans', clue1: 'Adriatic nation with over a thousand islands', clue2: 'Zagreb is its capital city', fact: 'Red-white-blue tricolor with a red-and-white checkered shield and regional crowns.', colors: [['#FF0000', 36.4], ['#FFFFFF', 35.8], ['#171796', 26.9], ['#0093DD', 0.5], ['#F7D117', 0.4]] },
       { id: 'CU', name: 'Cuba', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Cuba.svg', region: 'Caribbean', clue1: 'Largest island nation in the Caribbean', clue2: 'Havana is its capital city', fact: 'Five blue and white stripes with a red triangle and white star at the hoist.', colors: [['#002A8F', 40.8], ['#FFFFFF', 41.2], ['#CF142B', 18.0]] },
       { id: 'CY', name: 'Cyprus', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Cyprus.svg', region: 'Eastern Mediterranean', clue1: 'Island republic in the eastern Mediterranean Sea', clue2: 'Nicosia is its capital', fact: 'White field with a copper-orange island silhouette above olive branches.', colors: [['#FFFFFF', 88.2], ['#D47600', 9.2], ['#4E7E36', 2.6]] },
       { id: 'CZ', name: 'Czechia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Czech_Republic.svg', region: 'Central Europe', clue1: 'Central European nation also known as the Czech Republic', clue2: 'Prague straddles the Vltava River', fact: 'White top, red bottom, and a blue triangle at the hoist.', colors: [['#FFFFFF', 41.5], ['#D7141A', 41.5], ['#11457E', 17.0]] },
       { id: 'DK', name: 'Denmark', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Denmark.svg', region: 'Nordic Europe', clue1: 'Nordic kingdom comprising Jutland and numerous islands', clue2: 'Copenhagen is its capital', fact: 'Dannebrog: red field with an off-center white Nordic cross.', colors: [['#C8102E', 76.2], ['#FFFFFF', 23.8]] },
+      { id: 'DJ', name: 'Djibouti', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Djibouti.svg', region: 'Horn of Africa', clue1: 'Horn of Africa nation at the Bab el-Mandeb strait', clue2: 'Djibouti City is its capital', fact: 'Light blue and green horizontal halves with a white hoist triangle and red star.', colors: [['#6AB2E7', 44.0], ['#12AD2B', 44.0], ['#FFFFFF', 10.6], ['#D7141A', 1.4]] },
+      { id: 'DM', name: 'Dominica', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Dominica.svg', region: 'Caribbean', clue1: 'Nature Isle of the Caribbean in the Windward Islands', clue2: 'Roseau is its capital city', fact: 'Green field with yellow, black, and white cross and central red disc with ten stars and Sisserou parrot.', colors: [['#006B3F', 76.0], ['#FCD116', 7.2], ['#000000', 7.2], ['#FFFFFF', 6.4], ['#D41C30', 2.4], ['#5B2C6F', 0.8]] },
+      { id: 'DO', name: 'Dominican Republic', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Dominican_Republic.svg', region: 'Caribbean', clue1: 'Shares the island of Hispaniola in the Caribbean', clue2: 'Santo Domingo is its capital city', fact: 'Blue and red quarters divided by a white cross with a central coat of arms.', colors: [['#002D62', 38.0], ['#CE1126', 38.0], ['#FFFFFF', 22.6], ['#006633', 0.8], ['#FCD116', 0.6]] },
       { id: 'EC', name: 'Ecuador', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ecuador.svg', region: 'South America', clue1: 'Named for the equator running through the country', clue2: 'Quito is its capital city', fact: 'Yellow, blue, and red bands with a detailed condor and coat of arms.', colors: [['#FFDD00', 44.6], ['#034EA2', 33.4], ['#ED1C24', 21.2], ['#6B3E26', 0.5], ['#00853F', 0.3]] },
       { id: 'EG', name: 'Egypt', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Egypt.svg', region: 'North Africa / Sinai', clue1: 'Transcontinental nation spanning northeast Africa and Sinai', clue2: 'Cairo sits along the Nile delta', fact: 'Red, white, and black horizontal bands with the golden Eagle of Saladin.', colors: [['#CE1126', 33.3], ['#FFFFFF', 32.1], ['#000000', 33.3], ['#C09300', 1.3]] },
+      { id: 'SV', name: 'El Salvador', cat: 'Sovereign Nations', commonsFile: 'Flag_of_El_Salvador.svg', region: 'Central America', clue1: 'Smallest and most densely populated Central American nation', clue2: 'San Salvador is its capital city', fact: 'Cobalt blue, white, and cobalt blue horizontal stripes with the national coat of arms.', colors: [['#0F47AF', 64.5], ['#FFFFFF', 34.2], ['#00853F', 0.7], ['#FCD116', 0.6]] },
+      { id: 'GQ', name: 'Equatorial Guinea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Equatorial_Guinea.svg', region: 'Central Africa', clue1: 'Central African nation spanning Río Muni and offshore islands including Bioko', clue2: 'Malabo is administrative capital; Ciudad de la Paz is planned', fact: 'Green, white, and red horizontal stripes with a blue hoist triangle and central coat of arms.', colors: [['#3E9A04', 29.0], ['#FFFFFF', 29.5], ['#E32118', 29.0], ['#0073CE', 11.4], ['#6B4423', 0.6], ['#FCD116', 0.5]] },
+      { id: 'ER', name: 'Eritrea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Eritrea.svg', region: 'Horn of Africa', clue1: 'Red Sea nation in the Horn of Africa', clue2: 'Asmara is its capital city', fact: 'Red hoist triangle with green and blue triangles and a gold wreath and olive branch.', colors: [['#EA0437', 48.0], ['#4189DD', 26.0], ['#12AD2B', 24.4], ['#FCD116', 1.6]] },
       { id: 'EE', name: 'Estonia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Estonia.svg', region: 'Baltic Europe', clue1: 'Northernmost of the three Baltic states', clue2: 'Tallinn has a well-preserved medieval old town', fact: 'Horizontal tricolor of cornflower blue, black, and white.', colors: [['#0072CE', 33.3], ['#000000', 33.3], ['#FFFFFF', 33.4]] },
+      { id: 'SZ', name: 'Eswatini', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Eswatini.svg', region: 'Southern Africa', clue1: 'Southern African monarchy formerly known as Swaziland', clue2: 'Mbabane and Lobamba serve as capitals', fact: 'Blue, yellow, crimson, yellow, and blue bands with a black-and-white Nguni shield and spears.', colors: [['#3E5EB9', 46.0], ['#FCD116', 11.0], ['#B11623', 35.0], ['#FFFFFF', 4.4], ['#111111', 3.6]] },
       { id: 'ET', name: 'Ethiopia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ethiopia.svg', region: 'Horn of Africa', clue1: 'Highland nation in the Horn of Africa', clue2: 'Addis Ababa is its capital', fact: 'Green, yellow, and red horizontal stripes with a blue disc and gold pentagram.', colors: [['#078930', 33.3], ['#FCDD09', 32.1], ['#DA121A', 33.3], ['#0F47AF', 1.3]] },
+      { id: 'FJ', name: 'Fiji', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Fiji.svg', region: 'Oceania', clue1: 'South Pacific archipelago of over 300 islands', clue2: 'Suva is its capital city', fact: 'Light cyan blue field with a canton and the shield of Fiji featuring a lion, sugar cane, palms, bananas, and dove.', colors: [['#68BFE5', 74.0], ['#FFFFFF', 14.2], ['#CE1126', 8.2], ['#00247D', 2.8], ['#FCD116', 0.8]] },
       { id: 'FI', name: 'Finland', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Finland.svg', region: 'Nordic Europe', clue1: 'Nordic country of thousands of lakes and forests', clue2: 'Helsinki is its capital on the Gulf of Finland', fact: 'White field with a blue Nordic cross.', colors: [['#FFFFFF', 69.4], ['#003580', 30.6]] },
       { id: 'FR', name: 'France', cat: 'Sovereign Nations', commonsFile: 'Flag_of_France.svg', region: 'Western Europe', clue1: 'Western European republic with overseas departments', clue2: 'Paris is its capital city', fact: 'Vertical tricolor of blue, white, and red.', colors: [['#002654', 33.3], ['#FFFFFF', 33.3], ['#ED2939', 33.4]] },
+      { id: 'GA', name: 'Gabon', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Gabon.svg', region: 'Central Africa', clue1: 'Atlantic coast nation in Central Africa straddling the equator', clue2: 'Libreville is its capital city', fact: 'Horizontal bands of green, yellow, and blue.', colors: [['#009E60', 33.3], ['#FCD116', 33.3], ['#3A75C4', 33.4]] },
+      { id: 'GM', name: 'Gambia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_The_Gambia.svg', region: 'West Africa', clue1: 'Narrow West African country following the Gambia River', clue2: 'Banjul is its capital city', fact: 'Red, blue, and green horizontal bands separated by narrow white stripes.', colors: [['#CE1126', 33.3], ['#0C1C8C', 24.4], ['#3A7728', 33.3], ['#FFFFFF', 9.0]] },
+      { id: 'GE', name: 'Georgia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Georgia.svg', region: 'Caucasus', clue1: 'Black Sea country in the Caucasus region', clue2: 'Tbilisi is its capital city', fact: 'White field with a large central red cross and four smaller red Bolnur-Katskhuri crosses.', colors: [['#FFFFFF', 74.8], ['#FF0000', 25.2]] },
       { id: 'DE', name: 'Germany', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Germany.svg', region: 'Central Europe', clue1: 'Most populous member state of the European Union', clue2: 'Berlin is its capital city', fact: 'Horizontal tricolor of black, red, and gold.', colors: [['#000000', 33.3], ['#DD0000', 33.3], ['#FFCE00', 33.4]] },
       { id: 'GH', name: 'Ghana', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ghana.svg', region: 'West Africa', clue1: 'Gulf of Guinea nation in West Africa', clue2: 'Accra is its capital city', fact: 'Red, gold, and green stripes with a central black star.', colors: [['#CE1126', 33.3], ['#FCD116', 32.5], ['#006B3F', 33.3], ['#000000', 0.9]] },
       { id: 'GR', name: 'Greece', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Greece.svg', region: 'Southern Europe', clue1: 'Southeastern European nation of peninsulas and islands', clue2: 'Athens is its capital city', fact: 'Nine alternating blue and white stripes with a blue cross canton.', colors: [['#0D5EAF', 55.6], ['#FFFFFF', 44.4]] },
+      { id: 'GD', name: 'Grenada', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Grenada.svg', region: 'Caribbean', clue1: 'Spice Isle in the southeastern Caribbean Sea', clue2: 'St. George’s is its capital city', fact: 'Red border with yellow and green triangles, seven stars, and a nutmeg pod.', colors: [['#CE1126', 38.0], ['#FCD116', 24.5], ['#007A5E', 36.2], ['#6B3E26', 1.3]] },
+      { id: 'GT', name: 'Guatemala', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Guatemala.svg', region: 'Central America', clue1: 'Central American nation with Highland Maya heritage and volcanoes', clue2: 'Guatemala City is its capital', fact: 'Sky-blue, white, and sky-blue vertical bands with the coat of arms.', colors: [['#4997D0', 65.4], ['#FFFFFF', 32.8], ['#007A3D', 1.0], ['#8B5A2B', 0.8]] },
+      { id: 'GN', name: 'Guinea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Guinea.svg', region: 'West Africa', clue1: 'West African nation along the Atlantic coast', clue2: 'Conakry is its capital city', fact: 'Vertical tricolor of red, yellow, and green.', colors: [['#CE1126', 33.3], ['#FCD116', 33.3], ['#009460', 33.4]] },
+      { id: 'GW', name: 'Guinea-Bissau', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Guinea-Bissau.svg', region: 'West Africa', clue1: 'West African nation including the Bijagós Archipelago', clue2: 'Bissau is its capital city', fact: 'Red hoist band with a black star and yellow over green horizontal stripes.', colors: [['#CE1126', 33.3], ['#FCD116', 33.3], ['#009E49', 31.4], ['#000000', 2.0]] },
+      { id: 'GY', name: 'Guyana', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Guyana.svg', region: 'South America', clue1: 'English-speaking country on the northern coast of South America', clue2: 'Georgetown is its capital city', fact: 'Golden Arrowhead: green field with white and gold triangles and black and red triangles.', colors: [['#009E49', 49.0], ['#FCD116', 24.0], ['#CE1126', 18.0], ['#FFFFFF', 5.2], ['#000000', 3.8]] },
+      { id: 'HT', name: 'Haiti', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Haiti.svg', region: 'Caribbean', clue1: 'Caribbean nation on the western third of Hispaniola', clue2: 'Port-au-Prince is its capital city', fact: 'Blue over red horizontal bands with a white rectangle and coat of arms.', colors: [['#00209F', 46.8], ['#D21034', 46.8], ['#FFFFFF', 4.8], ['#00853F', 0.9], ['#FCD116', 0.7]] },
+      { id: 'HN', name: 'Honduras', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Honduras.svg', region: 'Central America', clue1: 'Central American nation bordering both the Caribbean and Gulf of Fonseca', clue2: 'Tegucigalpa is its capital city', fact: 'Turquoise/blue, white, and blue horizontal stripes with five blue stars.', colors: [['#0073CF', 64.6], ['#FFFFFF', 35.4]] },
       { id: 'HU', name: 'Hungary', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Hungary.svg', region: 'Central Europe', clue1: 'Landlocked country in the Carpathian Basin', clue2: 'Budapest spans both sides of the Danube', fact: 'Horizontal tricolor of red, white, and green.', colors: [['#CD2A3E', 33.3], ['#FFFFFF', 33.3], ['#436F4D', 33.4]] },
       { id: 'IS', name: 'Iceland', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Iceland.svg', region: 'North Atlantic / Nordic', clue1: 'Volcanic island nation in the North Atlantic', clue2: 'Reykjavík is the world’s northernmost capital of a sovereign state', fact: 'Blue field with a white cross edged in fiery red.', colors: [['#02529C', 67.2], ['#FFFFFF', 18.4], ['#DC1E35', 14.4]] },
-      { id: 'IN', name: 'India', cat: 'Sovereign Nations', commonsFile: 'Flag_of_India.svg', region: 'South Asia', clue1: 'South Asian nation and world’s most populous democracy', clue2: 'New Delhi is its capital', fact: 'Saffron, white, and India green bands with a 24-spoke Ashoka Chakra.', colors: [['#FF9933', 33.3], ['#FFFFFF', 31.8], ['#138808', 33.3], ['#000080', 1.6]] },
-      { id: 'ID', name: 'Indonesia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Indonesia.svg', region: 'Southeast Asia', clue1: 'World’s largest archipelagic state spanning the equator', clue2: 'Jakarta is its major urban center', fact: 'Plain red top half and white bottom half.', colors: [['#FF0000', 50.0], ['#FFFFFF', 50.0]] },
+      { id: 'IN', name: 'India', cat: 'Sovereign Nations', commonsFile: 'Flag_of_India.svg', region: 'South Asia', clue1: 'South Asian nation and major global democracy', clue2: 'New Delhi is its capital', fact: 'Saffron, white, and India green bands with a 24-spoke Ashoka Chakra.', colors: [['#FF9933', 33.3], ['#FFFFFF', 31.8], ['#138808', 33.3], ['#000080', 1.6]] },
+      { id: 'ID', name: 'Indonesia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Indonesia.svg', region: 'Southeast Asia', clue1: 'Largest archipelagic state spanning the equator', clue2: 'Jakarta is its major urban center', fact: 'Plain red top half and white bottom half.', colors: [['#FF0000', 50.0], ['#FFFFFF', 50.0]] },
+      { id: 'IR', name: 'Iran', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Iran.svg', region: 'Western Asia', clue1: 'Mountainous nation on the Iranian Plateau bordering the Persian Gulf and Caspian Sea', clue2: 'Tehran is its capital city', fact: 'Green, white, and red horizontal bands with a stylized emblem and Takbir script.', colors: [['#239F40', 32.4], ['#FFFFFF', 32.8], ['#DA0000', 34.8]] },
+      { id: 'IQ', name: 'Iraq', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Iraq.svg', region: 'Western Asia', clue1: 'Mesopotamian nation along the Tigris and Euphrates rivers', clue2: 'Baghdad is its capital city', fact: 'Red, white, and black horizontal bands with Kufic script in green on the white band.', colors: [['#CE1126', 33.3], ['#FFFFFF', 31.8], ['#000000', 33.3], ['#007A3D', 1.6]] },
       { id: 'IE', name: 'Ireland', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ireland.svg', region: 'Northern Europe', clue1: 'Island nation occupying most of the island of Ireland', clue2: 'Dublin is its capital city', fact: 'Vertical tricolor of green, white, and orange.', colors: [['#169B62', 33.3], ['#FFFFFF', 33.3], ['#FF883E', 33.4]] },
+      { id: 'IL', name: 'Israel', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Israel.svg', region: 'Western Asia', clue1: 'Eastern Mediterranean nation bordering the Red Sea at Eilat', clue2: 'Jerusalem is its capital', fact: 'White field with two horizontal blue stripes and a central blue Star of David.', colors: [['#FFFFFF', 74.0], ['#0038B8', 26.0]] },
       { id: 'IT', name: 'Italy', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Italy.svg', region: 'Southern Europe', clue1: 'Boot-shaped peninsula in the Mediterranean Sea', clue2: 'Rome is its capital city', fact: 'Il Tricolore: green, white, and red vertical bands.', colors: [['#009246', 33.3], ['#FFFFFF', 33.3], ['#CE2B37', 33.4]] },
+      { id: 'JM', name: 'Jamaica', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Jamaica.svg', region: 'Caribbean', clue1: 'Greater Antilles island nation south of Cuba', clue2: 'Kingston is its capital city', fact: 'Gold saltire dividing green top and bottom triangles from black hoist and fly triangles.', colors: [['#009B3A', 33.0], ['#000000', 33.0], ['#FED100', 34.0]] },
       { id: 'JP', name: 'Japan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Japan.svg', region: 'East Asia', clue1: 'East Asian island nation in the Pacific Ocean', clue2: 'Tokyo is its capital city', fact: 'Hinomaru: white field with a centered crimson sun disc.', colors: [['#FFFFFF', 84.0], ['#BC002D', 16.0]] },
+      { id: 'JO', name: 'Jordan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Jordan.svg', region: 'Western Asia', clue1: 'Levant nation bordering the Dead Sea and Gulf of Aqaba', clue2: 'Amman is its capital city', fact: 'Black, white, and green horizontal bands with a red hoist triangle and seven-pointed white star.', colors: [['#000000', 26.6], ['#FFFFFF', 26.6], ['#007A3D', 26.8], ['#CE1126', 18.6], ['#F8F9FA', 1.4]] },
+      { id: 'KZ', name: 'Kazakhstan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Kazakhstan.svg', region: 'Central Asia', clue1: 'Largest landlocked country in the world by area', clue2: 'Astana is its capital city', fact: 'Sky-blue field with a golden sun with 32 rays above a soaring steppe eagle and ornamental pattern.', colors: [['#00AFCA', 91.2], ['#FEC50C', 8.8]] },
       { id: 'KE', name: 'Kenya', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Kenya.svg', region: 'East Africa', clue1: 'East African country along the Indian Ocean and Rift Valley', clue2: 'Nairobi is its capital city', fact: 'Black, red, and green stripes separated by white fimbriations with a Maasai shield and spears.', colors: [['#006600', 31.2], ['#BB0000', 28.4], ['#000000', 29.8], ['#FFFFFF', 10.6]] },
+      { id: 'KI', name: 'Kiribati', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Kiribati.svg', region: 'Oceania', clue1: 'Central Pacific nation spanning 33 atolls across equator and date line', clue2: 'South Tarawa is its capital', fact: 'Red upper half with a rising golden sun and frigatebird above blue-and-white wave bands.', colors: [['#CE1126', 44.0], ['#003F87', 31.0], ['#FFFFFF', 15.0], ['#FCD116', 10.0]] },
+      { id: 'KP', name: 'North Korea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_North_Korea.svg', region: 'East Asia', clue1: 'Occupies the northern half of the Korean Peninsula', clue2: 'Pyongyang is its capital city', fact: 'Blue outer bands, thin white stripes, wide red central band, and a white disc with a red star.', colors: [['#024FA2', 27.6], ['#FFFFFF', 15.2], ['#ED1C27', 57.2]] },
+      { id: 'KR', name: 'South Korea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_South_Korea.svg', region: 'East Asia', clue1: 'Occupies the southern half of the Korean Peninsula', clue2: 'Seoul is its capital city', fact: 'Taegeukgi: white field with a red-and-blue taegeuk and four black trigrams.', colors: [['#FFFFFF', 80.5], ['#CD2E3A', 9.2], ['#0047A0', 9.2], ['#000000', 1.1]] },
+      { id: 'KW', name: 'Kuwait', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Kuwait.svg', region: 'Persian Gulf', clue1: 'Nation at the northern tip of the Persian Gulf', clue2: 'Kuwait City is its capital', fact: 'Green, white, and red horizontal bands with a black trapezoid at the hoist.', colors: [['#007A3D', 29.0], ['#FFFFFF', 29.0], ['#CE1126', 29.0], ['#000000', 13.0]] },
+      { id: 'KG', name: 'Kyrgyzstan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Kyrgyzstan.svg', region: 'Central Asia', clue1: 'Mountainous nation in the Tian Shan and Pamir ranges', clue2: 'Bishkek is its capital city', fact: 'Red field with a 40-ray golden sun containing a stylized tunduk yurt crown.', colors: [['#E8112D', 90.4], ['#FFEF00', 9.6]] },
+      { id: 'LA', name: 'Laos', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Laos.svg', region: 'Southeast Asia', clue1: 'Only landlocked country in Southeast Asia', clue2: 'Vientiane is its capital city', fact: 'Red top and bottom bands with a wide blue center band and white moon disc.', colors: [['#CE1126', 50.0], ['#002868', 42.4], ['#FFFFFF', 7.6]] },
       { id: 'LV', name: 'Latvia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Latvia.svg', region: 'Baltic Europe', clue1: 'Baltic state bordering Estonia, Lithuania, and Belarus', clue2: 'Riga is its capital on the Gulf of Riga', fact: 'Carmine maroon bands with a narrower central white stripe.', colors: [['#9E3039', 80.0], ['#FFFFFF', 20.0]] },
+      { id: 'LB', name: 'Lebanon', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Lebanon.svg', region: 'Western Asia', clue1: 'Eastern Mediterranean country famed for ancient cedar forests', clue2: 'Beirut is its capital city', fact: 'Red, white, and red horizontal bands with a green cedar tree in the center.', colors: [['#ED1C24', 50.0], ['#FFFFFF', 44.5], ['#00A651', 4.7], ['#6B3E26', 0.8]] },
+      { id: 'LS', name: 'Lesotho', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Lesotho.svg', region: 'Southern Africa', clue1: 'High-altitude kingdom completely enclaved by South Africa', clue2: 'Maseru is its capital city', fact: 'Blue, white, and green horizontal bands with a black Basotho hat (mokorotlo).', colors: [['#00209F', 30.0], ['#FFFFFF', 38.2], ['#009543', 30.0], ['#000000', 1.8]] },
+      { id: 'LR', name: 'Liberia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Liberia.svg', region: 'West Africa', clue1: 'West African nation on the Pepper Coast with historic ties to the US', clue2: 'Monrovia is its capital city', fact: 'Eleven red and white stripes with a blue canton and single white star.', colors: [['#BF0A30', 48.2], ['#FFFFFF', 37.4], ['#002868', 14.4]] },
+      { id: 'LY', name: 'Libya', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Libya.svg', region: 'North Africa', clue1: 'North African nation along the central Mediterranean coast', clue2: 'Tripoli is its capital city', fact: 'Red, black, and green horizontal bands with a white crescent and five-pointed star.', colors: [['#E70013', 25.0], ['#000000', 48.2], ['#239E46', 25.0], ['#FFFFFF', 1.8]] },
+      { id: 'LI', name: 'Liechtenstein', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Liechtenstein.svg', region: 'Central Europe', clue1: 'Double-landlocked German-speaking principality in the Alps', clue2: 'Vaduz is its capital city', fact: 'Blue over red horizontal bands with a golden princely crown in the upper hoist.', colors: [['#002B7F', 48.8], ['#CE1126', 48.8], ['#FFD100', 2.4]] },
       { id: 'LT', name: 'Lithuania', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Lithuania.svg', region: 'Baltic Europe', clue1: 'Southernmost of the three Baltic states', clue2: 'Vilnius is its capital city', fact: 'Horizontal tricolor of yellow, green, and red.', colors: [['#FDB913', 33.3], ['#006A44', 33.3], ['#C1272D', 33.4]] },
       { id: 'LU', name: 'Luxembourg', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Luxembourg.svg', region: 'Western Europe', clue1: 'Landlocked European grand duchy bordering Belgium, France, and Germany', clue2: 'Luxembourg City is its capital', fact: 'Horizontal tricolor of red, white, and light sky blue.', colors: [['#EF3340', 33.3], ['#FFFFFF', 33.3], ['#00A3E0', 33.4]] },
+      { id: 'MG', name: 'Madagascar', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Madagascar.svg', region: 'Indian Ocean / East Africa', clue1: 'Large island nation off the southeastern coast of Africa', clue2: 'Antananarivo is its capital city', fact: 'Vertical white hoist band with red over green horizontal bands.', colors: [['#FFFFFF', 33.3], ['#FC3D32', 33.3], ['#007E3A', 33.4]] },
+      { id: 'MW', name: 'Malawi', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Malawi.svg', region: 'Southern / East Africa', clue1: 'Landlocked country in southeastern Africa along Lake Malawi', clue2: 'Lilongwe is its capital city', fact: 'Black, red, and green horizontal bands with a rising red sun over the black band.', colors: [['#000000', 27.5], ['#CE1126', 38.8], ['#339E35', 33.7]] },
+      { id: 'MY', name: 'Malaysia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Malaysia.svg', region: 'Southeast Asia', clue1: 'Southeast Asian federation spanning Peninsular Malaysia and Borneo', clue2: 'Kuala Lumpur is official capital; Putrajaya is seat of government', fact: 'Jalur Gemilang: 14 red and white stripes with a dark blue canton, yellow crescent, and 14-point star.', colors: [['#CC0001', 42.0], ['#FFFFFF', 36.2], ['#010066', 18.2], ['#FFCC00', 3.6]] },
+      { id: 'MV', name: 'Maldives', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Maldives.svg', region: 'Indian Ocean / South Asia', clue1: 'Low-lying coral island nation in the Indian Ocean southwest of Sri Lanka', clue2: 'Malé is its capital city', fact: 'Red outer border around a green rectangle with a vertical white crescent.', colors: [['#D21034', 44.0], ['#007E3A', 49.6], ['#FFFFFF', 6.4]] },
+      { id: 'ML', name: 'Mali', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mali.svg', region: 'West Africa', clue1: 'Landlocked West African nation along the Niger River', clue2: 'Bamako is its capital city', fact: 'Vertical tricolor of green, gold, and red.', colors: [['#14B53A', 33.3], ['#FCD116', 33.3], ['#CE1126', 33.4]] },
+      { id: 'MT', name: 'Malta', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Malta.svg', region: 'Mediterranean', clue1: 'Mediterranean archipelago south of Sicily', clue2: 'Valletta is its capital city', fact: 'Vertical white hoist and red fly with a George Cross in the upper hoist.', colors: [['#FFFFFF', 48.2], ['#CF142B', 49.6], ['#808080', 2.2]] },
+      { id: 'MH', name: 'Marshall Islands', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Marshall_Islands.svg', region: 'Oceania', clue1: 'Micronesian island nation of atolls in the North Pacific', clue2: 'Majuro is its capital city', fact: 'Blue field with expanding orange and white bands and a 24-ray white star with four long rays.', colors: [['#003893', 74.0], ['#DD7500', 11.4], ['#FFFFFF', 14.6]] },
+      { id: 'MR', name: 'Mauritania', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mauritania.svg', region: 'Northwest Africa', clue1: 'Northwest African nation bordering the Atlantic and Western Sahara', clue2: 'Nouakchott is its capital city', fact: 'Green field with top and bottom red stripes and a gold crescent and star.', colors: [['#00A95C', 74.0], ['#D01C1F', 18.0], ['#FFD700', 8.0]] },
+      { id: 'MU', name: 'Mauritius', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mauritius.svg', region: 'Indian Ocean / East Africa', clue1: 'Island nation in the Indian Ocean east of Madagascar', clue2: 'Port Louis is its capital city', fact: 'Equal horizontal bands of red, blue, yellow, and green.', colors: [['#EA2839', 25.0], ['#1A206D', 25.0], ['#FFD500', 25.0], ['#00A551', 25.0]] },
       { id: 'MX', name: 'Mexico', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mexico.svg', region: 'North America', clue1: 'North American federal republic bordering the US, Guatemala, and Belize', clue2: 'Mexico City is its capital', fact: 'Green, white, and red vertical tricolor with a central golden eagle on a cactus.', colors: [['#006847', 31.5], ['#FFFFFF', 31.8], ['#CE1126', 31.5], ['#8B5A2B', 2.8], ['#663300', 1.6], ['#0077B6', 0.8]] },
+      { id: 'FM', name: 'Micronesia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Federated_States_of_Micronesia.svg', region: 'Oceania', clue1: 'Pacific island nation of four state island groups in the Caroline Islands', clue2: 'Palikir is its capital city', fact: 'Light sky-blue field with four white five-pointed stars arranged in a diamond.', colors: [['#75B2DD', 93.4], ['#FFFFFF', 6.6]] },
+      { id: 'MD', name: 'Moldova', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Moldova.svg', region: 'Eastern Europe', clue1: 'Landlocked country in Eastern Europe between Romania and Ukraine', clue2: 'Chișinău is its capital city', fact: 'Vertical blue, yellow, and red tricolor with the national coat of arms in the center.', colors: [['#0046AE', 31.8], ['#FFD100', 31.0], ['#CC092F', 31.8], ['#8B4513', 5.4]] },
       { id: 'MC', name: 'Monaco', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Monaco.svg', region: 'Western Europe', clue1: 'Tiny sovereign principality on the French Riviera', clue2: 'Monte Carlo is one of its wards', fact: 'Red upper half and white lower half.', colors: [['#CE1126', 50.0], ['#FFFFFF', 50.0]] },
+      { id: 'MN', name: 'Mongolia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mongolia.svg', region: 'East / Central Asia', clue1: 'Landlocked country on the Mongolian Plateau between Russia and China', clue2: 'Ulaanbaatar is its capital city', fact: 'Red, blue, and red vertical bands with a yellow Soyombo symbol on the hoist red band.', colors: [['#DA2032', 58.6], ['#0066B3', 33.3], ['#FFD400', 8.1]] },
+      { id: 'ME', name: 'Montenegro', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Montenegro.svg', region: 'Adriatic / Balkans', clue1: 'Adriatic nation in southeastern Europe', clue2: 'Podgorica is its capital city', fact: 'Red field with a gold border and the crowned double-headed eagle coat of arms.', colors: [['#D31E2B', 82.0], ['#D4AF37', 15.8], ['#FFFFFF', 1.4], ['#007A3D', 0.8]] },
+      { id: 'MA', name: 'Morocco', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Morocco.svg', region: 'North Africa', clue1: 'North African kingdom bordering both the Atlantic and Mediterranean', clue2: 'Rabat is its capital city', fact: 'Red field with a green five-pointed pentagram outline in the center.', colors: [['#C1272D', 95.8], ['#006233', 4.2]] },
+      { id: 'MZ', name: 'Mozambique', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Mozambique.svg', region: 'Southern / East Africa', clue1: 'Southeast African nation along the Mozambique Channel', clue2: 'Maputo is its capital city', fact: 'Green, black, and yellow horizontal bands with white fimbriations, red hoist triangle, star, book, hoe, and rifle.', colors: [['#007168', 29.0], ['#000000', 27.6], ['#FCE100', 29.0], ['#D21034', 11.4], ['#FFFFFF', 2.4], ['#6B4423', 0.6]] },
+      { id: 'MM', name: 'Myanmar', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Myanmar.svg', region: 'Southeast Asia', clue1: 'Southeast Asian nation along the Andaman Sea and Bay of Bengal', clue2: 'Naypyidaw is its capital city', fact: 'Yellow, green, and red horizontal stripes with a large white five-pointed star in the center.', colors: [['#FECB00', 33.3], ['#34B233', 33.3], ['#EA2839', 26.8], ['#FFFFFF', 6.6]] },
+      { id: 'NA', name: 'Namibia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Namibia.svg', region: 'Southern Africa', clue1: 'Southwestern African nation home to the Namib and Etosha', clue2: 'Windhoek is its capital city', fact: 'Blue upper triangle and green lower triangle divided by a red diagonal band bordered in white, with a gold sun.', colors: [['#003580', 36.0], ['#009543', 36.0], ['#D21034', 14.0], ['#FFFFFF', 9.2], ['#FFCE00', 4.8]] },
+      { id: 'NR', name: 'Nauru', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Nauru.svg', region: 'Oceania', clue1: 'Tiny oval island nation in Micronesia south of the Marshall Islands', clue2: 'Yaren is its district seat of government', fact: 'Royal blue field with a narrow gold horizontal line and a 12-pointed white star below it.', colors: [['#002B7F', 91.2], ['#FFC61E', 3.4], ['#FFFFFF', 5.4]] },
+      { id: 'NP', name: 'Nepal', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Nepal.svg', region: 'Himalayas', clue1: 'Himalayan nation home to Mount Everest', clue2: 'Kathmandu is its capital city', fact: 'World’s only non-quadrilateral sovereign flag: double crimson pennants with blue borders and white moon and sun.', colors: [['#DC143C', 69.0], ['#003893', 24.0], ['#FFFFFF', 7.0]] },
       { id: 'NL', name: 'Netherlands', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Netherlands.svg', region: 'Western Europe', clue1: 'Low-lying North Sea nation in Western Europe', clue2: 'Amsterdam is constitutional capital; The Hague is seat of government', fact: 'Red, white, and cobalt blue horizontal tricolor.', colors: [['#AE1C28', 33.3], ['#FFFFFF', 33.3], ['#21468B', 33.4]] },
       { id: 'NZ', name: 'New Zealand', cat: 'Sovereign Nations', commonsFile: 'Flag_of_New_Zealand.svg', region: 'Oceania', clue1: 'Southwestern Pacific island nation known as Aotearoa', clue2: 'Wellington is its capital city', fact: 'Royal blue ensign with four red-and-white stars of the Southern Cross.', colors: [['#00247D', 78.6], ['#FFFFFF', 12.2], ['#CC142B', 9.2]] },
+      { id: 'NI', name: 'Nicaragua', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Nicaragua.svg', region: 'Central America', clue1: 'Largest country in Central America with Lake Nicaragua', clue2: 'Managua is its capital city', fact: 'Blue, white, and blue horizontal stripes with the triangular coat of arms.', colors: [['#0067C6', 64.6], ['#FFFFFF', 34.0], ['#00853F', 0.8], ['#FCD116', 0.6]] },
+      { id: 'NE', name: 'Niger', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Niger.svg', region: 'West Africa', clue1: 'West African nation spanning the Sahara and Sahel', clue2: 'Niamey is its capital city', fact: 'Orange, white, and green horizontal bands with an orange sun disc in the center.', colors: [['#E05206', 35.8], ['#FFFFFF', 30.8], ['#0DB02B', 33.4]] },
+      { id: 'NG', name: 'Nigeria', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Nigeria.svg', region: 'West Africa', clue1: 'Most populous nation in Africa on the Gulf of Guinea', clue2: 'Abuja is its capital city', fact: 'Vertical green, white, and green bands.', colors: [['#008751', 66.7], ['#FFFFFF', 33.3]] },
+      { id: 'MK', name: 'North Macedonia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_North_Macedonia.svg', region: 'Balkans', clue1: 'Landlocked country in the central Balkan Peninsula', clue2: 'Skopje is its capital city', fact: 'Red field with a central yellow sun and eight expanding rays.', colors: [['#D20000', 78.0], ['#FFE600', 22.0]] },
       { id: 'NO', name: 'Norway', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Norway.svg', region: 'Nordic Europe', clue1: 'Scandinavian nation famous for deep fjords and long coastline', clue2: 'Oslo is its capital city', fact: 'Red field with a navy-blue Nordic cross bordered in white.', colors: [['#EF2B2D', 69.4], ['#002868', 15.8], ['#FFFFFF', 14.8]] },
+      { id: 'OM', name: 'Oman', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Oman.svg', region: 'Arabian Peninsula', clue1: 'Sultanate at the southeastern tip of the Arabian Peninsula', clue2: 'Muscat is its capital city', fact: 'White, red, and green horizontal bands with a vertical red hoist band and national emblem.', colors: [['#FFFFFF', 26.8], ['#DB161B', 42.0], ['#008000', 26.8], ['#D4AF37', 4.4]] },
+      { id: 'PK', name: 'Pakistan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Pakistan.svg', region: 'South Asia', clue1: 'South Asian nation bordering the Arabian Sea, Iran, Afghanistan, China, and India', clue2: 'Islamabad is its capital city', fact: 'White hoist stripe and dark green field with a white crescent and five-pointed star.', colors: [['#01411C', 70.6], ['#FFFFFF', 29.4]] },
+      { id: 'PW', name: 'Palau', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Palau.svg', region: 'Oceania', clue1: 'Western Pacific archipelago of over 300 islands', clue2: 'Ngerulmud is its capital on Babeldaob', fact: 'Light sky-blue field with an off-center golden-yellow full moon disc.', colors: [['#4AADD6', 78.0], ['#FFDE00', 22.0]] },
+      { id: 'PA', name: 'Panama', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Panama.svg', region: 'Central America', clue1: 'Transcontinental isthmus linking Central and South America', clue2: 'Panama City is its capital', fact: 'Quartered white, red, blue, and white with a blue star in upper hoist and red star in lower fly.', colors: [['#FFFFFF', 49.0], ['#D21034', 25.0], ['#005293', 25.0], ['#111111', 1.0]] },
+      { id: 'PG', name: 'Papua New Guinea', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Papua_New_Guinea.svg', region: 'Oceania', clue1: 'Eastern half of New Guinea and offshore islands in the southwestern Pacific', clue2: 'Port Moresby is its capital city', fact: 'Diagonally divided red upper triangle and black lower triangle with a gold raggiana bird of paradise and five white stars.', colors: [['#CE1126', 44.5], ['#000000', 44.5], ['#FCD116', 7.2], ['#FFFFFF', 3.8]] },
+      { id: 'PY', name: 'Paraguay', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Paraguay.svg', region: 'South America', clue1: 'Landlocked nation in central South America', clue2: 'Asunción is its capital city', fact: 'Red, white, and blue horizontal bands with distinct obverse and reverse seals.', colors: [['#D52B1E', 33.3], ['#FFFFFF', 31.2], ['#0038A8', 33.3], ['#00853F', 1.2], ['#FCD116', 1.0]] },
+      { id: 'PE', name: 'Peru', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Peru.svg', region: 'South America', clue1: 'Andean and Pacific nation home to Machu Picchu', clue2: 'Lima is its capital city', fact: 'Vertical tricolor of red, white, and red.', colors: [['#D91023', 66.7], ['#FFFFFF', 33.3]] },
+      { id: 'PH', name: 'Philippines', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Philippines.svg', region: 'Southeast Asia', clue1: 'Southeast Asian archipelago of more than 7,000 islands', clue2: 'Manila is its capital city', fact: 'Royal blue top half, crimson bottom half, white hoist triangle, eight-rayed golden sun, and three stars.', colors: [['#0038A8', 38.0], ['#CE1126', 38.0], ['#FFFFFF', 18.8], ['#FCD116', 5.2]] },
       { id: 'PL', name: 'Poland', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Poland.svg', region: 'Central Europe', clue1: 'Central European nation along the Baltic Sea', clue2: 'Warsaw is its capital city', fact: 'Horizontal white upper band and crimson red lower band.', colors: [['#FFFFFF', 50.0], ['#DC143C', 50.0]] },
       { id: 'PT', name: 'Portugal', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Portugal.svg', region: 'Iberian Peninsula', clue1: 'Iberian nation facing the Atlantic Ocean', clue2: 'Lisbon is its capital city', fact: 'Green hoist and red fly with an armillary sphere and escutcheon shield.', colors: [['#006600', 39.2], ['#FF0000', 55.8], ['#FFCC00', 3.4], ['#003399', 1.0], ['#FFFFFF', 0.6]] },
+      { id: 'QA', name: 'Qatar', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Qatar.svg', region: 'Persian Gulf', clue1: 'Peninsular nation jutting into the Persian Gulf', clue2: 'Doha is its capital city', fact: 'White hoist band and maroon fly divided by nine serrated points.', colors: [['#8D1B3D', 74.0], ['#FFFFFF', 26.0]] },
       { id: 'RO', name: 'Romania', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Romania.svg', region: 'Southeastern Europe', clue1: 'Carpathian and Lower Danube nation in southeastern Europe', clue2: 'Bucharest is its capital city', fact: 'Vertical tricolor of cobalt blue, golden yellow, and vermilion red.', colors: [['#002B7F', 33.3], ['#FCD116', 33.3], ['#CE1126', 33.4]] },
+      { id: 'RU', name: 'Russia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Russia.svg', region: 'Eastern Europe / Northern Asia', clue1: 'Largest country in the world spanning eleven time zones', clue2: 'Moscow is its capital city', fact: 'Horizontal tricolor of white, blue, and red.', colors: [['#FFFFFF', 33.3], ['#0039A6', 33.3], ['#D52B1E', 33.4]] },
+      { id: 'RW', name: 'Rwanda', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Rwanda.svg', region: 'East Africa', clue1: 'Land of a Thousand Hills in East-Central Africa', clue2: 'Kigali is its capital city', fact: 'Sky-blue, yellow, and green horizontal bands with a 24-ray sun in the upper right.', colors: [['#00A1DE', 50.0], ['#FAD201', 21.8], ['#20603D', 25.0], ['#E5A100', 3.2]] },
+      { id: 'KN', name: 'Saint Kitts and Nevis', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Saint_Kitts_and_Nevis.svg', region: 'Caribbean', clue1: 'Two-island federation in the Lesser Antilles', clue2: 'Basseterre is its capital city', fact: 'Green and red triangles separated by a black diagonal band edged in yellow with two white stars.', colors: [['#009E49', 32.0], ['#CE1126', 32.0], ['#000000', 18.0], ['#FCD116', 15.2], ['#FFFFFF', 2.8]] },
+      { id: 'LC', name: 'Saint Lucia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Saint_Lucia.svg', region: 'Caribbean', clue1: 'Eastern Caribbean island known for the twin Piton peaks', clue2: 'Castries is its capital city', fact: 'Cerulean blue field with a central golden triangle bordered in black and white.', colors: [['#6CF', 72.0], ['#000000', 11.4], ['#FFFFFF', 6.8], ['#FCD116', 9.8]] },
+      { id: 'VC', name: 'Saint Vincent and the Grenadines', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Saint_Vincent_and_the_Grenadines.svg', region: 'Caribbean', clue1: 'Windward Islands nation in the southeastern Caribbean', clue2: 'Kingstown is its capital city', fact: 'Vertical blue, gold, and green bands with three green diamonds in a V formation.', colors: [['#00267F', 25.0], ['#FCD116', 50.0], ['#007A3D', 25.0]] },
+      { id: 'WS', name: 'Samoa', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Samoa.svg', region: 'Oceania', clue1: 'Polynesian nation in the South Pacific', clue2: 'Apia is its capital city', fact: 'Red field with a blue canton bearing five white stars of the Southern Cross.', colors: [['#CE1126', 75.0], ['#002B7F', 22.2], ['#FFFFFF', 2.8]] },
+      { id: 'SM', name: 'San Marino', cat: 'Sovereign Nations', commonsFile: 'Flag_of_San_Marino.svg', region: 'Southern Europe', clue1: 'Enclaved microstate around Mount Titano within Italy', clue2: 'City of San Marino is its capital', fact: 'Horizontal white over light blue bands with the state coat of arms.', colors: [['#FFFFFF', 47.4], ['#5EB6E4', 48.0], ['#007A3D', 2.4], ['#FCD116', 2.2]] },
+      { id: 'ST', name: 'São Tomé and Príncipe', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Sao_Tome_and_Principe.svg', region: 'Central Africa / Gulf of Guinea', clue1: 'Island nation in the Gulf of Guinea near the equator', clue2: 'São Tomé is its capital city', fact: 'Green, yellow, and green horizontal stripes with a red hoist triangle and two black stars.', colors: [['#12AD2B', 37.5], ['#FFCE00', 25.0], ['#D21034', 34.5], ['#000000', 3.0]] },
+      { id: 'SA', name: 'Saudi Arabia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Saudi_Arabia.svg', region: 'Arabian Peninsula', clue1: 'Largest country in Western Asia on the Arabian Peninsula', clue2: 'Riyadh is its capital city', fact: 'Green field with white Thuluth calligraphy and a horizontal white sword.', colors: [['#006C35', 91.2], ['#FFFFFF', 8.8]] },
+      { id: 'SN', name: 'Senegal', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Senegal.svg', region: 'West Africa', clue1: 'Westernmost country in mainland Afro-Eurasia', clue2: 'Dakar is its capital city', fact: 'Vertical green, yellow, and red tricolor with a central green star.', colors: [['#00853F', 35.8], ['#FDEF42', 33.3], ['#E31B23', 30.9]] },
+      { id: 'RS', name: 'Serbia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Serbia.svg', region: 'Balkans', clue1: 'Landlocked country in the central and western Balkans', clue2: 'Belgrade sits at the confluence of the Danube and Sava', fact: 'Red, blue, and white horizontal tricolor with the lesser coat of arms.', colors: [['#C6363C', 32.2], ['#0C4076', 32.2], ['#FFFFFF', 31.2], ['#FCD116', 2.6], ['#111111', 1.8]] },
+      { id: 'SC', name: 'Seychelles', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Seychelles.svg', region: 'Indian Ocean / East Africa', clue1: 'Archipelagic nation of 115 islands in the Indian Ocean', clue2: 'Victoria is its capital on Mahé', fact: 'Five radiating bands of blue, yellow, red, white, and green.', colors: [['#003F87', 21.0], ['#FCD647', 16.0], ['#D62828', 24.0], ['#FFFFFF', 15.0], ['#007A3D', 24.0]] },
+      { id: 'SL', name: 'Sierra Leone', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Sierra_Leone.svg', region: 'West Africa', clue1: 'West African nation along the Atlantic coast', clue2: 'Freetown is its capital city', fact: 'Horizontal bands of green, white, and light cobalt blue.', colors: [['#1EB53A', 33.3], ['#FFFFFF', 33.3], ['#0072C6', 33.4]] },
+      { id: 'SG', name: 'Singapore', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Singapore.svg', region: 'Southeast Asia', clue1: 'Island city-state at the southern tip of the Malay Peninsula', clue2: 'Located near the Strait of Malacca', fact: 'Red top and white bottom halves with a white crescent and five stars in the upper hoist.', colors: [['#EF3340', 46.8], ['#FFFFFF', 53.2]] },
+      { id: 'SK', name: 'Slovakia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Slovakia.svg', region: 'Central Europe', clue1: 'Central European country in the Carpathian mountains', clue2: 'Bratislava is its capital along the Danube', fact: 'White, blue, and red horizontal tricolor with the Slovak coat of arms toward the hoist.', colors: [['#FFFFFF', 32.0], ['#0B4EA2', 32.0], ['#EE1C25', 36.0]] },
+      { id: 'SI', name: 'Slovenia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Slovenia.svg', region: 'Central Europe / Alps', clue1: 'Alpine and Adriatic nation at the crossroads of Central Europe and the Balkans', clue2: 'Ljubljana is its capital city', fact: 'White, blue, and red horizontal tricolor with the Triglav coat of arms near the hoist.', colors: [['#FFFFFF', 32.0], ['#005DA4', 32.0], ['#ED1C24', 36.0]] },
+      { id: 'SB', name: 'Solomon Islands', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Solomon_Islands.svg', region: 'Oceania', clue1: 'Melanesian archipelago east of Papua New Guinea', clue2: 'Honiara is its capital on Guadalcanal', fact: 'Blue upper triangle, green lower triangle, gold diagonal stripe, and five white stars.', colors: [['#0051BA', 41.0], ['#215B33', 41.0], ['#FCD116', 14.0], ['#FFFFFF', 4.0]] },
+      { id: 'SO', name: 'Somalia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Somalia.svg', region: 'Horn of Africa', clue1: 'Easternmost nation on mainland Africa along the Indian Ocean and Gulf of Aden', clue2: 'Mogadishu is its capital city', fact: 'Light blue field with a large central five-pointed white star.', colors: [['#4189DD', 92.8], ['#FFFFFF', 7.2]] },
+      { id: 'ZA', name: 'South Africa', cat: 'Sovereign Nations', commonsFile: 'Flag_of_South_Africa.svg', region: 'Southern Africa', clue1: 'Southernmost country on mainland Africa with three capitals', clue2: 'Pretoria, Cape Town, and Bloemfontein serve governmental functions', fact: 'Y-shaped green band bordered in white and gold with black hoist and red and blue fly panels.', colors: [['#007749', 24.0], ['#FFB81C', 11.0], ['#000000', 11.0], ['#FFFFFF', 14.0], ['#E03C31', 20.0], ['#001489', 20.0]] },
+      { id: 'SS', name: 'South Sudan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_South_Sudan.svg', region: 'East / Central Africa', clue1: 'Landlocked nation in East-Central Africa along the White Nile', clue2: 'Juba is its capital city', fact: 'Black, red, and green horizontal bands with white fimbriations and a blue hoist triangle with a gold star.', colors: [['#078930', 27.6], ['#DA121A', 27.6], ['#0F0F0F', 27.6], ['#FFFFFF', 6.4], ['#0F47AF', 8.8], ['#FCDD09', 2.0]] },
+      { id: 'ES', name: 'Spain', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Spain.svg', region: 'Iberian Peninsula', clue1: 'Iberian country with autonomous communities and island archipelagos', clue2: 'Madrid is its capital city', fact: 'Red, wide yellow, and red horizontal bands with the royal coat of arms off-center.', colors: [['#AA151B', 50.0], ['#F1BF00', 46.2], ['#00529F', 2.2], ['#8B4513', 1.6]] },
+      { id: 'LK', name: 'Sri Lanka', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Sri_Lanka.svg', region: 'South Asia / Indian Ocean', clue1: 'Island nation south of India in the Indian Ocean', clue2: 'Sri Jayawardenepura Kotte is administrative capital; Colombo is commercial', fact: 'Maroon lion panel with gold border, vertical green and saffron stripes, and four bo leaves.', colors: [['#8D153A', 52.0], ['#FFBE29', 26.0], ['#00534E', 11.0], ['#EB7400', 11.0]] },
+      { id: 'SD', name: 'Sudan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Sudan.svg', region: 'Northeast Africa', clue1: 'Northeast African nation bordering the Red Sea along the Nile', clue2: 'Khartoum is its capital city', fact: 'Red, white, and black horizontal bands with a green hoist triangle.', colors: [['#D21034', 28.0], ['#FFFFFF', 28.0], ['#000000', 28.0], ['#007229', 16.0]] },
+      { id: 'SR', name: 'Suriname', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Suriname.svg', region: 'South America', clue1: 'Smallest sovereign country in South America by area', clue2: 'Paramaribo is its capital city', fact: 'Green, white, wide red, white, and green horizontal stripes with a central yellow star.', colors: [['#377E3F', 33.0], ['#FFFFFF', 14.0], ['#B40A2D', 48.0], ['#ECC81D', 5.0]] },
       { id: 'SE', name: 'Sweden', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Sweden.svg', region: 'Nordic Europe', clue1: 'Largest Nordic country by population and area', clue2: 'Stockholm spans fourteen islands', fact: 'Blue field with a golden-yellow Nordic cross.', colors: [['#006AA7', 76.2], ['#FECC02', 23.8]] },
       { id: 'CH', name: 'Switzerland', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Switzerland.svg', region: 'Central Europe', clue1: 'Alpine confederation in Central Europe', clue2: 'Bern is the de facto federal city', fact: 'Square red banner with a centered bold white Greek cross.', colors: [['#DA291C', 74.0], ['#FFFFFF', 26.0]] },
+      { id: 'SY', name: 'Syria', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Syria.svg', region: 'Western Asia', clue1: 'Levant nation at the eastern end of the Mediterranean', clue2: 'Damascus is its capital city', fact: 'Green, white, and black horizontal bands with three red five-pointed stars.', colors: [['#007A3D', 33.3], ['#FFFFFF', 31.2], ['#000000', 33.3], ['#CE1126', 2.2]] },
+      { id: 'TJ', name: 'Tajikistan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Tajikistan.svg', region: 'Central Asia', clue1: 'Mountainous Central Asian country bordering Afghanistan and China', clue2: 'Dushanbe is its capital city', fact: 'Red, wide white, and green horizontal bands with a gold crown and seven stars.', colors: [['#CC0000', 25.0], ['#FFFFFF', 46.8], ['#006600', 25.0], ['#F8C300', 3.2]] },
+      { id: 'TZ', name: 'Tanzania', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Tanzania.svg', region: 'East Africa', clue1: 'East African nation home to Mount Kilimanjaro and Zanzibar', clue2: 'Dodoma is legislative capital; Dar es Salaam is major city', fact: 'Green upper hoist triangle and blue lower fly triangle divided by a black band edged in gold.', colors: [['#1EB53A', 36.0], ['#00A3DD', 36.0], ['#000000', 14.0], ['#FCD116', 14.0]] },
+      { id: 'TH', name: 'Thailand', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Thailand.svg', region: 'Southeast Asia', clue1: 'Mainland Southeast Asian kingdom formerly known as Siam', clue2: 'Bangkok is its capital city', fact: 'Trairanga: red, white, wide dark blue, white, and red horizontal stripes.', colors: [['#A51931', 28.0], ['#F4F5F8', 22.0], ['#2D2A4A', 50.0]] },
+      { id: 'TL', name: 'Timor-Leste', cat: 'Sovereign Nations', commonsFile: 'Flag_of_East_Timor.svg', region: 'Southeast Asia', clue1: 'Southeast Asian nation occupying the eastern half of Timor island', clue2: 'Dili is its capital city', fact: 'Red field with a black hoist triangle, yellow inner triangle, and white five-pointed star.', colors: [['#DC241F', 64.0], ['#000000', 16.0], ['#FFC726', 14.4], ['#FFFFFF', 5.6]] },
+      { id: 'TG', name: 'Togo', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Togo.svg', region: 'West Africa', clue1: 'Narrow West African nation between Ghana and Benin', clue2: 'Lomé is its capital city', fact: 'Five green and yellow horizontal stripes with a red canton and white star.', colors: [['#006A4E', 30.0], ['#FFCE00', 30.0], ['#D21034', 32.0], ['#FFFFFF', 8.0]] },
+      { id: 'TO', name: 'Tonga', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Tonga.svg', region: 'Oceania', clue1: 'Polynesian kingdom of over 170 South Pacific islands', clue2: 'Nukuʻalofa is its capital city', fact: 'Red field with a white canton containing a red Greek cross.', colors: [['#C10000', 78.6], ['#FFFFFF', 21.4]] },
+      { id: 'TT', name: 'Trinidad and Tobago', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Trinidad_and_Tobago.svg', region: 'Caribbean', clue1: 'Southernmost twin-island country in the Caribbean', clue2: 'Port of Spain is its capital city', fact: 'Red field with a black diagonal band bordered in white.', colors: [['#CE1126', 68.0], ['#000000', 18.0], ['#FFFFFF', 14.0]] },
+      { id: 'TN', name: 'Tunisia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Tunisia.svg', region: 'North Africa', clue1: 'Northernmost country in Africa along the Mediterranean coast', clue2: 'Tunis is its capital city', fact: 'Red field with a central white disc holding a red crescent and five-pointed star.', colors: [['#E70013', 75.0], ['#FFFFFF', 25.0]] },
+      { id: 'TR', name: 'Turkey', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Turkey.svg', region: 'Western Asia / Southeastern Europe', clue1: 'Transcontinental country spanning Anatolia and East Thrace', clue2: 'Ankara is its capital city', fact: 'Ay Yıldız: crimson-red field with an off-center white crescent and five-pointed star.', colors: [['#E30A17', 90.2], ['#FFFFFF', 9.8]] },
+      { id: 'TM', name: 'Turkmenistan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Turkmenistan.svg', region: 'Central Asia', clue1: 'Central Asian country bordering the Caspian Sea and Karakum Desert', clue2: 'Ashgabat is its capital city', fact: 'Green field with a red vertical carpet stripe, five gul motifs, crescent, and five stars.', colors: [['#00843D', 78.0], ['#D22630', 14.0], ['#FFFFFF', 6.4], ['#FCD116', 1.6]] },
+      { id: 'TV', name: 'Tuvalu', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Tuvalu.svg', region: 'Oceania', clue1: 'Polynesian island nation of nine coral atolls/islands in the Pacific', clue2: 'Funafuti is its capital atoll', fact: 'Light blue field with canton and nine yellow stars arranged in the geographic layout of Tuvalu.', colors: [['#5B9BD5', 74.0], ['#00247D', 12.0], ['#FFFFFF', 8.0], ['#CE1126', 3.0], ['#FCE100', 3.0]] },
+      { id: 'UG', name: 'Uganda', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Uganda.svg', region: 'East Africa', clue1: 'East African nation bordering Lake Victoria', clue2: 'Kampala is its capital city', fact: 'Six black, yellow, and red horizontal stripes with a central white disc and grey crowned crane.', colors: [['#000000', 29.0], ['#FCDC04', 29.0], ['#D90000', 29.0], ['#FFFFFF', 10.2], ['#7A8288', 2.8]] },
       { id: 'UA', name: 'Ukraine', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Ukraine.svg', region: 'Eastern Europe', clue1: 'Eastern European nation north of the Black Sea', clue2: 'Kyiv sits along the Dnieper River', fact: 'Equal horizontal bands of azure blue above golden yellow.', colors: [['#0057B7', 50.0], ['#FFD700', 50.0]] },
+      { id: 'AE', name: 'United Arab Emirates', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_United_Arab_Emirates.svg', region: 'Persian Gulf / Arabian Peninsula', clue1: 'Federation of seven emirates on the southeastern Persian Gulf', clue2: 'Abu Dhabi is its capital city', fact: 'Green, white, and black horizontal bands with a vertical red hoist band.', colors: [['#00732F', 25.0], ['#FFFFFF', 25.0], ['#000000', 25.0], ['#FF0000', 25.0]] },
       { id: 'GB', name: 'United Kingdom', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_United_Kingdom.svg', region: 'Northern Europe', clue1: 'Union of England, Scotland, Wales, and Northern Ireland', clue2: 'London is its capital city', fact: 'Union Jack combining crosses of St. George, St. Andrew, and St. Patrick.', colors: [['#012169', 51.8], ['#FFFFFF', 28.4], ['#C8102E', 19.8]] },
       { id: 'US', name: 'United States', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_United_States.svg', region: 'North America', clue1: 'Federal republic of fifty states across North America', clue2: 'Washington, D.C. is its capital', fact: 'Thirteen red and white stripes with a blue canton and fifty white stars.', colors: [['#B31942', 41.2], ['#FFFFFF', 36.8], ['#0A3161', 22.0]] },
+      { id: 'UY', name: 'Uruguay', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Uruguay.svg', region: 'South America', clue1: 'South American nation between Brazil and Argentina along the Río de la Plata', clue2: 'Montevideo is its capital city', fact: 'Nine white and blue stripes with a white canton and golden Sun of May.', colors: [['#FFFFFF', 56.0], ['#0038A8', 38.0], ['#FCD116', 5.2], ['#5B3A1E', 0.8]] },
+      { id: 'UZ', name: 'Uzbekistan', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Uzbekistan.svg', region: 'Central Asia', clue1: 'Double-landlocked Central Asian nation along the Amu Darya and Syr Darya', clue2: 'Tashkent is its capital city', fact: 'Blue, white, and green horizontal bands with thin red fimbriations, crescent, and twelve stars.', colors: [['#0099B5', 31.8], ['#FFFFFF', 32.2], ['#1EB53A', 31.8], ['#CE1126', 4.2]] },
+      { id: 'VU', name: 'Vanuatu', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Vanuatu.svg', region: 'Oceania', clue1: 'South Pacific archipelago of roughly 80 islands in Melanesia', clue2: 'Port Vila is its capital city', fact: 'Red and green panels separated by a black fimbriated Y with a gold boar tusk and fern leaves.', colors: [['#D21034', 36.0], ['#009543', 36.0], ['#000000', 14.0], ['#FDCE12', 14.0]] },
+      { id: 'VA', name: 'Vatican City', cat: 'Sovereign Nations', commonsFile: 'Flag_of_the_Vatican_City.svg', region: 'Southern Europe', clue1: 'Enclaved city-state within Rome and seat of the papacy', clue2: 'Sovereign ecclesiastical state in Southern Europe', fact: 'Vertical yellow and white halves with the crossed keys and papal tiara on the white half.', colors: [['#FFE11D', 50.0], ['#FFFFFF', 46.8], ['#D4AF37', 2.0], ['#CE1126', 1.2]] },
+      { id: 'VE', name: 'Venezuela', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Venezuela.svg', region: 'South America', clue1: 'Northern South American nation along the Caribbean coast', clue2: 'Caracas is its capital city', fact: 'Yellow, blue, and red horizontal bands with an arc of eight white stars.', colors: [['#FFCC00', 33.3], ['#00247D', 33.3], ['#CF142B', 31.2], ['#FFFFFF', 2.2]] },
+      { id: 'VN', name: 'Vietnam', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Vietnam.svg', region: 'Southeast Asia', clue1: 'Southeast Asian nation along the South China Sea', clue2: 'Hanoi is its capital city', fact: 'Red field with a large centered five-pointed golden star.', colors: [['#DA251D', 92.4], ['#FFFF00', 7.6]] },
+      { id: 'YE', name: 'Yemen', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Yemen.svg', region: 'Arabian Peninsula', clue1: 'Nation at the southern end of the Arabian Peninsula by the Red Sea and Gulf of Aden', clue2: 'Sana’a is its historic capital', fact: 'Horizontal tricolor of red, white, and black.', colors: [['#CE1126', 33.3], ['#FFFFFF', 33.3], ['#000000', 33.4]] },
+      { id: 'ZM', name: 'Zambia', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Zambia.svg', region: 'Southern Africa', clue1: 'Southern African nation home to Victoria Falls on the Zambezi', clue2: 'Lusaka is its capital city', fact: 'Green field with an orange-red, black, and green fly panel and an African fish eagle above.', colors: [['#198A00', 72.0], ['#EF7D00', 9.0], ['#000000', 9.0], ['#DE2010', 10.0]] },
+      { id: 'ZW', name: 'Zimbabwe', cat: 'Sovereign Nations', commonsFile: 'Flag_of_Zimbabwe.svg', region: 'Southern Africa', clue1: 'Landlocked Southern African nation between the Zambezi and Limpopo rivers', clue2: 'Harare is its capital city', fact: 'Seven green, gold, red, and black stripes with a white hoist triangle, red star, and Zimbabwe Bird.', colors: [['#006400', 36.0], ['#FCD116', 18.0], ['#D40000', 22.0], ['#000000', 12.0], ['#FFFFFF', 12.0]] },
 
       // 15 Non-Country Categories
       { id: 'SUB_NA_EU_BAV', name: 'Bavaria', cat: 'Sub-National NA & EU', commonsFile: 'Flag_of_Bavaria_(striped).svg', region: 'Germany', clue1: 'Southeastern German state bordering Austria and Czechia', clue2: 'Munich is its state capital', fact: 'Horizontal white and light blue stripes.', colors: [['#FFFFFF', 50.0], ['#0099FF', 50.0]] },
       { id: 'SUB_NA_EU_CAT', name: 'Catalonia', cat: 'Sub-National NA & EU', commonsFile: 'Flag_of_Catalonia.svg', region: 'Spain', clue1: 'Autonomous community in northeastern Spain', clue2: 'Barcelona is its capital', fact: 'Senyera: nine alternating yellow and red horizontal stripes.', colors: [['#FCDD09', 55.6], ['#DA121A', 44.4]] },
+      { id: 'SUB_NA_EU_QUE', name: 'Quebec', cat: 'Sub-National NA & EU', commonsFile: 'Flag_of_Quebec.svg', region: 'Canada', clue1: 'French-speaking province in eastern Canada', clue2: 'Quebec City is its provincial capital', fact: 'Le Fleurdelysé: blue field with a white cross and four white fleurs-de-lis.', colors: [['#003DA5', 74.0], ['#FFFFFF', 26.0]] },
       { id: 'SUB_GL_WALES', name: 'Wales', cat: 'Sub-National Global', commonsFile: 'Flag_of_Wales.svg', region: 'United Kingdom', clue1: 'Celtic nation in southwestern Great Britain', clue2: 'Cardiff is its capital city', fact: 'White over green field with Y Ddraig Goch, the red dragon.', colors: [['#FFFFFF', 46.8], ['#00AB39', 46.4], ['#D21034', 6.2], ['#8B0000', 0.6]] },
+      { id: 'SUB_GL_HOKK', name: 'Hokkaido', cat: 'Sub-National Global', commonsFile: 'Flag_of_Hokkaido.svg', region: 'Japan', clue1: 'Northernmost prefecture and main island of Japan', clue2: 'Sapporo is its capital city', fact: 'Blue field with a red seven-pointed star ringed in white.', colors: [['#00529B', 82.0], ['#E60012', 11.4], ['#FFFFFF', 6.6]] },
       { id: 'CITY_AMST', name: 'Amsterdam', cat: 'Famous Cities', commonsFile: 'Flag_of_Amsterdam.svg', region: 'Netherlands', clue1: 'Canal-ring city in the Netherlands', clue2: 'Features three St. Andrew’s crosses', fact: 'Red, black, and red horizontal bands with three white saltires.', colors: [['#E0001B', 52.0], ['#000000', 33.4], ['#FFFFFF', 14.6]] },
       { id: 'CITY_CHI', name: 'Chicago', cat: 'Famous Cities', commonsFile: 'Flag_of_Chicago.svg', region: 'Illinois, USA', clue1: 'Great Lakes metropolis on Lake Michigan', clue2: 'Features two blue water bars and four six-pointed red stars', fact: 'White field with light blue stripes and four crimson stars.', colors: [['#FFFFFF', 66.8], ['#41B6E6', 28.4], ['#E4002B', 4.8]] },
+      { id: 'CITY_NYC', name: 'New York City', cat: 'Famous Cities', commonsFile: 'Flag_of_New_York_City.svg', region: 'New York, USA', clue1: 'Five-borough metropolis at the mouth of the Hudson River', clue2: 'Dutch-inspired orange, white, and blue tricolor with city seal', fact: 'Vertical orange, white, and blue bands with the central seal.', colors: [['#FC4C02', 32.0], ['#FFFFFF', 33.0], ['#0038A8', 32.0], ['#007A3D', 3.0]] },
       { id: 'HIST_PRUSSIA', name: 'Kingdom of Prussia', cat: 'Historical & Defunct', commonsFile: 'Flag_of_Prussia_(1892-1918).svg', region: 'Central Europe', clue1: 'Historic German state centered in Brandenburg and Prussia', clue2: 'Preceded the unified German Empire of 1871', fact: 'Black-white-black horizontal bands with a black eagle on the white center.', colors: [['#FFFFFF', 50.0], ['#000000', 49.4], ['#D90012', 0.6]] },
+      { id: 'HIST_VENICE', name: 'Republic of Venice', cat: 'Historical & Defunct', commonsFile: 'Flag_of_the_Republic_of_Venice.svg', region: 'Adriatic / Northern Italy', clue1: 'Maritime republic centered on the Venetian Lagoon', clue2: 'Featured the winged Lion of Saint Mark and six tails', fact: 'Crimson field with gold Lion of Saint Mark and six striped tails.', colors: [['#9E1B32', 78.0], ['#FFD700', 18.0], ['#0055A4', 4.0]] },
       { id: 'MICRO_SEAL', name: 'Principality of Sealand', cat: 'Micronations & Unrecognized', commonsFile: 'Flag_of_Sealand.svg', region: 'North Sea', clue1: 'Micronation claiming HM Fort Roughs in the North Sea', clue2: 'Founded in 1967 off the Suffolk coast', fact: 'Red, white, and black diagonal division.', colors: [['#CE1126', 44.0], ['#FFFFFF', 18.0], ['#000000', 38.0]] },
+      { id: 'MICRO_LIBER', name: 'Liberland', cat: 'Micronations & Unrecognized', commonsFile: 'Flag_of_Liberland.svg', region: 'Danube Pocket', clue1: 'Micronation claim on Gornja Siga along the Danube', clue2: 'Proclaimed in 2015', fact: 'Yellow and black diagonal field with a central coat of arms.', colors: [['#FFCE00', 48.0], ['#000000', 48.0], ['#0073CE', 2.4], ['#D21034', 1.6]] },
       { id: 'ORG_UN', name: 'United Nations', cat: 'International Organizations', commonsFile: 'Flag_of_the_United_Nations.svg', region: 'Global', clue1: 'International organization founded in 1945 after WWII', clue2: 'Headquartered in New York City', fact: 'UN blue field with a white azimuthal equidistant world map and olive branches.', colors: [['#009EDB', 82.4], ['#FFFFFF', 17.6]] },
       { id: 'ORG_EU', name: 'European Union', cat: 'International Organizations', commonsFile: 'Flag_of_Europe.svg', region: 'Europe', clue1: 'Political and economic union of European member states', clue2: 'Symbolizes unity and solidarity in a circle of twelve', fact: 'Reflex blue field with a circle of twelve five-pointed golden stars.', colors: [['#003399', 94.6], ['#FFCC00', 5.4]] },
       { id: 'HER_ROYAL_UK', name: 'Royal Standard of the UK', cat: 'Heraldic & Royal Standards', commonsFile: 'Royal_Standard_of_the_United_Kingdom.svg', region: 'United Kingdom', clue1: 'Sovereign banner used by the British monarch', clue2: 'Quartered arms of England, Scotland, and Ireland', fact: 'Quartered red and gold with three lions, rampart lion, and golden harp.', colors: [['#CF142B', 46.8], ['#FFD700', 33.4], ['#00468C', 19.2], ['#FFFFFF', 0.6]] },
@@ -1482,332 +278,12 @@
       { id: 'LING_ESPERANTO', name: 'Esperanto Flag', cat: 'Linguistic & Conlang', commonsFile: 'Esperanto_flag.svg', region: 'International Auxiliary', clue1: 'Symbol associated with the constructed international language created in 1887', clue2: 'Green represents hope and a white canton holds a green star', fact: 'Green field with a white upper-left canton and five-pointed green star.', colors: [['#009900', 76.5], ['#FFFFFF', 22.0], ['#007700', 1.5]] },
       { id: 'REL_OLYMPIC', name: 'Olympic Flag', cat: 'Sports & Yachting', commonsFile: 'Olympic_flag.svg', region: 'Global Sport', clue1: 'Adopted by the International Olympic Committee for the Games', clue2: 'Five interlocked rings represent five inhabited continents', fact: 'White field with blue, yellow, black, green, and red rings.', colors: [['#FFFFFF', 91.2], ['#0081C8', 1.8], ['#FCB131', 1.8], ['#000000', 1.8], ['#00A651', 1.7], ['#EE334E', 1.7]] }
     ];
-
-    // Deduplicate strictly by canonical id & name
-    const CATALOG = (function buildDeduplicatedCatalog() {
-      const seenIds = new Set();
-      const seenNames = new Set();
-      const out = [];
-      for (const item of RAW_FLAGS) {
-        const normId = String(item.id).trim().toUpperCase();
-        const normName = String(item.name).trim().toLowerCase();
-        if (seenIds.has(normId) || seenNames.has(normName)) continue;
-        seenIds.add(normId);
-        seenNames.add(normName);
-        out.push({
-          ...item,
-          id: normId,
-          colors: item.colors.map(([hex, pct]) => [String(hex).toUpperCase(), Number(pct)])
-        });
-      }
-      return out;
-    })();
-
-    const CATEGORIES = (function buildCategories() {
-      const ordered = [
-        'All Flags',
-        'Sovereign Nations',
-        'Sub-National NA & EU',
-        'Sub-National Global',
-        'Famous Cities',
-        'Historical & Defunct',
-        'Micronations & Unrecognized',
-        'International Organizations',
-        'Heraldic & Royal Standards',
-        'ICS Maritime Signal Flags',
-        'Racing & Motorsport',
-        'Military & Naval',
-        'Cultural & Indigenous',
-        'Linguistic & Conlang',
-        'Sports & Yachting'
-      ];
-      const present = new Set(CATALOG.map(f => f.cat));
-      return ordered.filter(c => c === 'All Flags' || present.has(c));
-    })();
-
-    /* ========================================================================
-       3. AUTHENTIC VECTOR FLAG RENDERER + COMMONS IMAGE VERIFIER + PIE ENGINE
-       ======================================================================== */
-    const IMG_CACHE_KEY = 'vexillopie_v12400_img_cache';
-    let imgCache = {};
-    try {
-      const rawCache = localStorage.getItem(IMG_CACHE_KEY);
-      if (rawCache) imgCache = JSON.parse(rawCache) || {};
-    } catch (_) {}
-
-    function saveImgCache() {
-      try { localStorage.setItem(IMG_CACHE_KEY, JSON.stringify(imgCache)); } catch (_) {}
-    }
-
-    function escapeXml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function starPolygonPoints(cx, cy, outerR, innerR, points = 5) {
-      const coords = [];
-      const step = Math.PI / points;
-      for (let i = 0; i < points * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = i * step - Math.PI / 2;
-        coords.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
-      }
-      return coords.join(' ');
-    }
-
-    /**
-     * Generates a rich, multi-layered vexillological SVG data URI tailored to
-     * each flag's ID, category, and exact HEX color palette (including sub-1%
-     * emblems, crosses, saltires, cantons, chevrons, stripes, and heraldry).
-     */
-    function buildAuthenticFlagDataUri(flag) {
-      const w = 300;
-      const h = 200;
-      const palette = Array.isArray(flag.colors) && flag.colors.length ? flag.colors : [['#1E3A8A', 100]];
-      const c0 = palette[0][0];
-      const c1 = palette[1] ? palette[1][0] : c0;
-      const c2 = palette[2] ? palette[2][0] : c1;
-      const c3 = palette[3] ? palette[3][0] : '#FFFFFF';
-      const accentSmall = (palette.find(([, pct]) => pct < 2.5) || [c3, 1])[0];
-
-      let body = `<rect x="0" y="0" width="${w}" height="${h}" fill="${c0}" />`;
-
-      const id = flag.id;
-      if (id === 'JP') {
-        body += `<circle cx="150" cy="100" r="56" fill="${c1}" />`;
-      } else if (id === 'CH') {
-        body = `<rect x="0" y="0" width="${w}" height="${h}" fill="${c0}" />` +
-               `<rect x="128" y="42" width="44" height="116" fill="${c1}" />` +
-               `<rect x="92" y="78" width="116" height="44" fill="${c1}" />`;
-      } else if (id === 'SE' || id === 'NO' || id === 'DK' || id === 'FI' || id === 'IS' || id === 'CULT_SAMI') {
-        const crossX = 96;
-        const crossW = 34;
-        const crossY = 83;
-        const crossH = 34;
-        if (id === 'NO' || id === 'IS') {
-          body += `<rect x="${crossX - 7}" y="0" width="${crossW + 14}" height="${h}" fill="${c2}" />` +
-                  `<rect x="0" y="${crossY - 7}" width="${w}" height="${crossH + 14}" fill="${c2}" />` +
-                  `<rect x="${crossX}" y="0" width="${crossW}" height="${h}" fill="${c1}" />` +
-                  `<rect x="0" y="${crossY}" width="${w}" height="${crossH}" fill="${c1}" />`;
-        } else {
-          body += `<rect x="${crossX}" y="0" width="${crossW}" height="${h}" fill="${c1}" />` +
-                  `<rect x="0" y="${crossY}" width="${w}" height="${crossH}" fill="${c1}" />`;
-        }
-        if (id === 'CULT_SAMI') {
-          body += `<circle cx="113" cy="100" r="34" fill="none" stroke="${c2}" stroke-width="8" />` +
-                  `<path d="M113,66 A34,34 0 0,1 113,134" fill="none" stroke="${c3}" stroke-width="8" />`;
-        }
-      } else if (id === 'FR' || id === 'IE' || id === 'IT' || id === 'BE' || id === 'RO' || id === 'TD' || id === 'MX') {
-        body = `<rect x="0" y="0" width="100" height="${h}" fill="${c0}" />` +
-               `<rect x="100" y="0" width="100" height="${h}" fill="${c1}" />` +
-               `<rect x="200" y="0" width="100" height="${h}" fill="${c2}" />`;
-        if (id === 'MX') {
-          body += `<circle cx="150" cy="100" r="24" fill="${palette[3]?.[0] || '#8B5A2B'}" stroke="${accentSmall}" stroke-width="3" />` +
-                  `<polygon points="${starPolygonPoints(150, 100, 12, 5, 5)}" fill="${accentSmall}" />`;
-        }
-      } else if (id === 'BJ') {
-        body = `<rect x="0" y="0" width="114" height="${h}" fill="${c0}" />` +
-               `<rect x="114" y="0" width="186" height="100" fill="${c1}" />` +
-               `<rect x="114" y="100" width="186" height="100" fill="${c2}" />`;
-      } else if (id === 'CO') {
-        body = `<rect x="0" y="0" width="${w}" height="100" fill="${c0}" />` +
-               `<rect x="0" y="100" width="${w}" height="50" fill="${c1}" />` +
-               `<rect x="0" y="150" width="${w}" height="50" fill="${c2}" />`;
-      } else if (id === 'AT' || id === 'DE' || id === 'BG' || id === 'EE' || id === 'HU' || id === 'LT' || id === 'LU' || id === 'NL' || id === 'BO' || id === 'AM' || id === 'AZ') {
-        body = `<rect x="0" y="0" width="${w}" height="66.7" fill="${c0}" />` +
-               `<rect x="0" y="66.7" width="${w}" height="66.7" fill="${c1}" />` +
-               `<rect x="0" y="133.4" width="${w}" height="66.6" fill="${c2}" />`;
-        if (id === 'AZ') {
-          body += `<circle cx="150" cy="100" r="18" fill="${c3}" />` +
-                  `<circle cx="155" cy="100" r="14" fill="${c1}" />` +
-                  `<polygon points="${starPolygonPoints(162, 100, 8, 4, 8)}" fill="${c3}" />`;
-        }
-      } else if (id === 'ID' || id === 'MC' || id === 'PL' || id === 'UA' || id === 'ICS_A') {
-        body = `<rect x="0" y="0" width="${w}" height="100" fill="${c0}" />` +
-               `<rect x="0" y="100" width="${w}" height="100" fill="${c1}" />`;
-      } else if (id === 'LV') {
-        body = `<rect x="0" y="0" width="${w}" height="80" fill="${c0}" />` +
-               `<rect x="0" y="80" width="${w}" height="40" fill="${c1}" />` +
-               `<rect x="0" y="120" width="${w}" height="80" fill="${c0}" />`;
-      } else if (id === 'GB' || id === 'AU' || id === 'NZ') {
-        const cw = id === 'GB' ? w : 150;
-        const ch = id === 'GB' ? h : 100;
-        body = `<rect x="0" y="0" width="${w}" height="${h}" fill="${c0}" />` +
-               `<line x1="0" y1="0" x2="${cw}" y2="${ch}" stroke="${c1}" stroke-width="${id === 'GB' ? 24 : 14}" />` +
-               `<line x1="${cw}" y1="0" x2="0" y2="${ch}" stroke="${c1}" stroke-width="${id === 'GB' ? 24 : 14}" />` +
-               `<line x1="0" y1="0" x2="${cw}" y2="${ch}" stroke="${c2}" stroke-width="${id === 'GB' ? 12 : 7}" />` +
-               `<line x1="${cw}" y1="0" x2="0" y2="${ch}" stroke="${c2}" stroke-width="${id === 'GB' ? 12 : 7}" />` +
-               `<rect x="${cw / 2 - (id === 'GB' ? 22 : 12)}" y="0" width="${id === 'GB' ? 44 : 24}" height="${ch}" fill="${c1}" />` +
-               `<rect x="0" y="${ch / 2 - (id === 'GB' ? 22 : 12)}" width="${cw}" height="${id === 'GB' ? 44 : 24}" fill="${c1}" />` +
-               `<rect x="${cw / 2 - (id === 'GB' ? 13 : 7)}" y="0" width="${id === 'GB' ? 26 : 14}" height="${ch}" fill="${c2}" />` +
-               `<rect x="0" y="${ch / 2 - (id === 'GB' ? 13 : 7)}" width="${cw}" height="${id === 'GB' ? 26 : 14}" fill="${c2}" />`;
-        if (id !== 'GB') {
-          body += `<polygon points="${starPolygonPoints(225, 100, 18, 8, 5)}" fill="${c1}" />` +
-                  `<polygon points="${starPolygonPoints(210, 62, 11, 5, 5)}" fill="${c1}" />` +
-                  `<polygon points="${starPolygonPoints(242, 142, 11, 5, 5)}" fill="${c1}" />`;
-        }
-      } else if (id === 'US') {
-        const stripeH = h / 13;
-        for (let i = 0; i < 13; i++) {
-          body += `<rect x="0" y="${(i * stripeH).toFixed(2)}" width="${w}" height="${(stripeH + 0.4).toFixed(2)}" fill="${i % 2 === 0 ? c0 : c1}" />`;
-        }
-        body += `<rect x="0" y="0" width="126" height="${(stripeH * 7).toFixed(2)}" fill="${c2}" />`;
-        for (let r = 0; r < 3; r++) {
-          for (let col = 0; col < 4; col++) {
-            body += `<polygon points="${starPolygonPoints(18 + col * 30, 18 + r * 28, 6, 2.5, 5)}" fill="${c1}" />`;
-          }
-        }
-      } else if (id === 'CN') {
-        body += `<polygon points="${starPolygonPoints(58, 56, 26, 10, 5)}" fill="${c1}" />` +
-                `<polygon points="${starPolygonPoints(104, 28, 8, 3.2, 5)}" fill="${c1}" />` +
-                `<polygon points="${starPolygonPoints(118, 48, 8, 3.2, 5)}" fill="${c1}" />` +
-                `<polygon points="${starPolygonPoints(118, 74, 8, 3.2, 5)}" fill="${c1}" />` +
-                `<polygon points="${starPolygonPoints(104, 94, 8, 3.2, 5)}" fill="${c1}" />`;
-      } else if (id === 'BR') {
-        body += `<polygon points="150,24 274,100 150,176 26,100" fill="${c1}" />` +
-                `<circle cx="150" cy="100" r="38" fill="${c2}" />` +
-                `<path d="M114,92 Q150,108 186,112" fill="none" stroke="${c3}" stroke-width="6" />`;
-      } else if (id === 'ORG_EU') {
-        for (let k = 0; k < 12; k++) {
-          const ang = (k / 12) * Math.PI * 2 - Math.PI / 2;
-          const sx = 150 + Math.cos(ang) * 52;
-          const sy = 100 + Math.sin(ang) * 52;
-          body += `<polygon points="${starPolygonPoints(sx, sy, 8.5, 3.4, 5)}" fill="${c1}" />`;
-        }
-      } else if (id === 'ORG_UN') {
-        body += `<circle cx="150" cy="100" r="46" fill="none" stroke="${c1}" stroke-width="3.5" />` +
-                `<ellipse cx="150" cy="100" rx="24" ry="46" fill="none" stroke="${c1}" stroke-width="2.2" />` +
-                `<line x1="104" y1="100" x2="196" y2="100" stroke="${c1}" stroke-width="2.2" />` +
-                `<line x1="150" y1="54" x2="150" y2="146" stroke="${c1}" stroke-width="2.2" />`;
-      } else if (id === 'RACE_CHECKER') {
-        const cols = 10;
-        const rows = 6;
-        const cw = w / cols;
-        const ch = h / rows;
-        body = '';
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const fill = (r + c) % 2 === 0 ? c0 : c1;
-            body += `<rect x="${(c * cw).toFixed(1)}" y="${(r * ch).toFixed(1)}" width="${(cw + 0.5).toFixed(1)}" height="${(ch + 0.5).toFixed(1)}" fill="${fill}" />`;
-          }
-        }
-      } else {
-        // General multi-band + central emblem / charge renderer preserving all HEX colors
-        const bandCount = Math.min(3, Math.max(2, palette.length));
-        const bh = h / bandCount;
-        body = '';
-        for (let i = 0; i < bandCount; i++) {
-          body += `<rect x="0" y="${(i * bh).toFixed(1)}" width="${w}" height="${(bh + 0.5).toFixed(1)}" fill="${palette[i][0]}" />`;
-        }
-        body += `<circle cx="150" cy="100" r="30" fill="${accentSmall}" fill-opacity="0.92" stroke="#FFFFFF" stroke-width="2.5" />` +
-                `<polygon points="${starPolygonPoints(150, 100, 14, 5.5, 5)}" fill="#FFFFFF" />`;
-      }
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}<rect x="0.75" y="0.75" width="${w - 1.5}" height="${h - 1.5}" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" /></svg>`;
-      return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-    }
-
-    const vectorUriCache = new Map();
-    function getVectorFlagDataUri(flag) {
-      if (!vectorUriCache.has(flag.id)) {
-        vectorUriCache.set(flag.id, buildAuthenticFlagDataUri(flag));
-      }
-      return vectorUriCache.get(flag.id);
-    }
-
-    function getFlagImageUrl(flag) {
-      if (imgCache[flag.id] && imgCache[flag.id] !== 'BROKEN') {
-        return imgCache[flag.id];
-      }
-      const file = encodeURIComponent(flag.commonsFile || '');
-      if (file) {
-        return `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=480`;
-      }
-      return getVectorFlagDataUri(flag);
-    }
-
-    function fallbackFlagDataUri(flag) {
-      return getVectorFlagDataUri(flag);
-    }
-
-    /**
-     * Computes visual render degrees for every color slice, enforcing a
-     * minimum 2.6deg floor for sub-1% colors so every color is visibly rendered.
-     */
-    function computePieSlices(flag) {
-      const raw = Array.isArray(flag.colors) && flag.colors.length ? flag.colors : [['#38bdf8', 100]];
-      const MIN_DEG = 2.6;
-      const items = raw.map(([hex, pct]) => ({
-        hex: String(hex).toUpperCase(),
-        pct: Number(pct),
-        deg: Math.max((Number(pct) / 100) * 360, MIN_DEG)
-      }));
-      const totalDeg = items.reduce((acc, it) => acc + it.deg, 0);
-      let cursor = 0;
-      return items.map(it => {
-        const normDeg = (it.deg / totalDeg) * 360;
-        const startDeg = cursor;
-        const endDeg = cursor + normDeg;
-        cursor = endDeg;
-        return {
-          hex: it.hex,
-          pct: it.pct,
-          startDeg: Number(startDeg.toFixed(2)),
-          endDeg: Number(endDeg.toFixed(2)),
-          spanDeg: Number(normDeg.toFixed(2))
-        };
-      });
-    }
-
-    function buildPieGradient(flag) {
-      const slices = computePieSlices(flag);
-      const stops = slices.map(s => `${s.hex} ${s.startDeg}deg ${s.endDeg}deg`);
-      return `conic-gradient(${stops.join(', ')})`;
-    }
-
-    /**
-     * Visual signature of a pie chart (HEX order, exact percentages, and
-     * rendered visual angles) so no two pies in a round look identical.
-     */
-    function getPieVisualSignature(flag) {
-      const slices = computePieSlices(flag);
-      return slices
-        .map(s => `${s.hex}:${s.pct.toFixed(1)}:${Math.round(s.spanDeg)}`)
-        .join('|');
-    }
-
-    function renderHexPillsHtml(flag, highlightHex = '') {
-      const slices = computePieSlices(flag);
-      return slices.map(s => {
-        const hl = highlightHex && highlightHex === s.hex ? ' highlighted' : '';
-        return `<span class="hex-pill${hl}" data-hex="${s.hex}"><span class="hex-dot" style="background:${s.hex};"></span>${s.hex} ${s.pct.toFixed(1)}%</span>`;
-      }).join('');
-    }
-
-    function colorSimilarityScore(a, b) {
-      const mapA = new Map((a.colors || []).map(([h, p]) => [h, p]));
-      const mapB = new Map((b.colors || []).map(([h, p]) => [h, p]));
-      const allHex = new Set([...mapA.keys(), ...mapB.keys()]);
-      let sharedPct = 0;
-      let l1Diff = 0;
-      for (const h of allHex) {
-        const pa = mapA.get(h) || 0;
-        const pb = mapB.get(h) || 0;
-        if (pa > 0 && pb > 0) sharedPct += Math.min(pa, pb);
-        l1Diff += Math.abs(pa - pb);
-      }
-      const sameCatBonus = a.cat === b.cat ? 18 : 0;
-      return sharedPct * 1.6 + sameCatBonus - l1Diff * 0.35;
-    }
-
+<!-- ... existing code ... -->
     /* ========================================================================
        4. PERSISTENT STATE, SHUFFLE-BAG ANTI-REPETITION & STRUCTURED DISTRACTORS
        ======================================================================== */
-    const STORAGE_KEY = 'vexillopie_v12300_state';
-    const PLAYABLE_MODES = ['FLAG2PIE', 'PIE2FLAG', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
+    const STORAGE_KEY = 'vexillopie_v12600_state';
+    const PLAYABLE_MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
 
     const DIFFICULTY_META = {
       EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showLabels: true },
@@ -1817,7 +293,7 @@
     };
 
     const defaultState = {
-      mode: 'FLAG2PIE',
+      mode: 'PIE2FLAG',
       difficulty: 'MEDIUM',
       category: 'All Flags',
       bestScore: 0,
@@ -1839,7 +315,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...defaultState };
         const parsed = JSON.parse(raw);
-        const mode = PLAYABLE_MODES.includes(parsed.mode) ? parsed.mode : 'FLAG2PIE';
+        const mode = PLAYABLE_MODES.includes(parsed.mode) ? parsed.mode : 'PIE2FLAG';
         const diff = DIFFICULTY_META[parsed.difficulty] ? parsed.difficulty : 'MEDIUM';
         const cat = CATEGORIES.includes(parsed.category) ? parsed.category : 'All Flags';
         return { ...defaultState, ...parsed, mode, difficulty: diff, category: cat };
@@ -1847,1330 +323,50 @@
         return { ...defaultState };
       }
     }
-
-    let appState = loadState();
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
-    }
-
-    function fisherYatesShuffle(arr, rng = Math.random) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        const tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy;
-    }
-
-    function getPoolForCategory(categoryName) {
-      if (!categoryName || categoryName === 'All Flags') return CATALOG.slice();
-      return CATALOG.filter(f => f.cat === categoryName);
-    }
-
-    function getActiveSessionPool(mode, categoryName) {
-      if (mode === 'WEAK') {
-        const weakSet = new Set(appState.weakIds || []);
-        const filtered = CATALOG.filter(f => weakSet.has(f.id));
-        if (filtered.length >= 2) return filtered;
-        showToast('Weak list empty/small — using selected subset', 2000);
-      }
-      const pool = getPoolForCategory(categoryName);
-      return pool.length ? pool : CATALOG.slice();
-    }
-
-    function drawNextFromDeck(deckKey, pool, rng = Math.random) {
-      if (!pool.length) return null;
-      const validIds = new Set(pool.map(f => f.id));
-      let bag = (appState.decks[deckKey] || []).filter(id => validIds.has(id));
-      if (!bag.length) {
-        bag = fisherYatesShuffle(pool.map(f => f.id), rng);
-      }
-      const recent = new Set(appState.recentTargets[deckKey] || []);
-      let pickIdx = bag.findIndex(id => !recent.has(id));
-      if (pickIdx === -1) pickIdx = 0;
-      const chosenId = bag.splice(pickIdx, 1)[0];
-      appState.decks[deckKey] = bag;
-
-      const recArr = appState.recentTargets[deckKey] || [];
-      recArr.push(chosenId);
-      const maxRec = Math.max(2, Math.min(24, Math.floor(pool.length * 0.65)));
-      while (recArr.length > maxRec) recArr.shift();
-      appState.recentTargets[deckKey] = recArr;
-      saveState();
-
-      return pool.find(f => f.id === chosenId) || pool[0];
-    }
-
-    /**
-     * Composes up to 3 distractors from the SAME subset pool:
-     * - 1 to 2 look-alike / color-overlapping flags
-     * - At least 1 clearly distinct flag
-     * - Enforces distinct flag IDs and distinct pie visual signatures
-     */
-    function composeDistractors(target, subsetPool, needCount, requireDistinctPie = false, rng = Math.random) {
-      const candidates = subsetPool.filter(f => f.id !== target.id);
-      if (!candidates.length || needCount <= 0) return [];
-
-      const usedIds = new Set([target.id]);
-      const usedPieSigs = new Set(requireDistinctPie ? [getPieVisualSignature(target)] : []);
-      const selected = [];
-
-      const canAccept = (cand) => {
-        if (usedIds.has(cand.id)) return false;
-        if (requireDistinctPie) {
-          const sig = getPieVisualSignature(cand);
-          if (usedPieSigs.has(sig)) return false;
-        }
-        return true;
-      };
-
-      const accept = (cand) => {
-        selected.push(cand);
-        usedIds.add(cand.id);
-        if (requireDistinctPie) usedPieSigs.add(getPieVisualSignature(cand));
-      };
-
-      // Rank candidates by similarity to target
-      const scored = candidates
-        .map(c => ({ flag: c, sim: colorSimilarityScore(target, c), jitter: rng() }))
-        .sort((a, b) => (b.sim + b.jitter * 6) - (a.sim + a.jitter * 6));
-
-      const targetLookAlikes = Math.min(2, Math.max(1, needCount - 1));
-      for (const item of scored) {
-        if (selected.length >= targetLookAlikes) break;
-        if (canAccept(item.flag)) accept(item.flag);
-      }
-
-      // Add at least one clearly distinct flag (lowest similarity + jitter)
-      const distinctOrdered = candidates
-        .map(c => ({ flag: c, sim: colorSimilarityScore(target, c), jitter: rng() }))
-        .sort((a, b) => (a.sim - a.jitter * 6) - (b.sim - b.jitter * 6));
-
-      for (const item of distinctOrdered) {
-        if (selected.length >= needCount) break;
-        if (canAccept(item.flag)) accept(item.flag);
-      }
-
-      // Fill any remaining slots from shuffled candidates
-      for (const cand of fisherYatesShuffle(candidates, rng)) {
-        if (selected.length >= needCount) break;
-        if (canAccept(cand)) accept(cand);
-      }
-
-      // Relax pie signature constraint only if subset pool is too small to supply distinct pies
-      if (selected.length < needCount) {
-        for (const cand of fisherYatesShuffle(candidates, rng)) {
-          if (selected.length >= needCount) break;
-          if (!usedIds.has(cand.id)) {
-            selected.push(cand);
-            usedIds.add(cand.id);
-          }
-        }
-      }
-
-      return selected.slice(0, needCount);
-    }
-
-    /**
-     * Shuffles round options via Fisher-Yates and avoids placing the right answer
-     * on the exact same slot index as the immediately preceding round when possible.
-     */
-    function buildRandomizedOptions(target, distractors, rng = Math.random) {
-      const combined = [target, ...distractors];
-      let shuffled = fisherYatesShuffle(combined, rng);
-      const rightIdx = shuffled.findIndex(x => x.id === target.id);
-      if (shuffled.length > 1 && rightIdx === appState.lastCorrectSlot) {
-        const swapIdx = (rightIdx + 1) % shuffled.length;
-        const tmp = shuffled[rightIdx];
-        shuffled[rightIdx] = shuffled[swapIdx];
-        shuffled[swapIdx] = tmp;
-      }
-      const finalRightIdx = shuffled.findIndex(x => x.id === target.id);
-      appState.lastCorrectSlot = finalRightIdx;
-      saveState();
-      return { options: shuffled, correctIndex: finalRightIdx };
-    }
-
-    /* ========================================================================
-       5. QUIZ ENGINE (FLAG2PIE, PIE2FLAG, COMPARE, PEEL, DAILY, WEAK)
-       ======================================================================== */
-    const TOTAL_ROUNDS = 10;
-    let session = null;
-    let advanceTimer = null;
-
-    function clearAdvanceTimer() {
-      if (advanceTimer) {
-        clearTimeout(advanceTimer);
-        advanceTimer = null;
-      }
-      const bar = document.getElementById('advanceBar');
-      const fill = document.getElementById('advanceFill');
-      if (bar) bar.classList.remove('active');
-      if (fill) fill.style.animation = 'none';
-    }
-
-    function getDifficultyHints(flag, difficulty) {
-      const base = [
-        flag.clue1 || `Associated with ${flag.region || flag.cat}`,
-        flag.clue2 || `Category: ${flag.cat}`,
-        `Identifier code: ${flag.id}`
-      ];
-      if (difficulty === 'EASY') {
-        return [
-          `Region / Domain: ${flag.region || flag.cat}`,
-          `Clue: ${flag.clue1}`,
-          `Detail: ${flag.clue2}`
-        ];
-      }
-      if (difficulty === 'MEDIUM') {
-        return [
-          `Clue: ${flag.clue1}`,
-          `Domain: ${flag.cat}`,
-          `Clue: ${flag.clue2}`
-        ];
-      }
-      if (difficulty === 'HARD') {
-        return [
-          `Obscure clue: ${flag.clue2 || flag.clue1}`,
-          `Category: ${flag.cat}`,
-          `Code initial: "${flag.name.charAt(0)}"`
-        ];
-      }
-      return [];
-    }
-
+<!-- ... existing code ... -->
     function createRound(roundIdx, sessionMode, categoryName, rng) {
       const pool = getActiveSessionPool(sessionMode, categoryName);
       const effectiveMode = sessionMode === 'DAILY'
-        ? ['FLAG2PIE', 'PIE2FLAG', 'COMPARE', 'PEEL'][roundIdx % 4]
+        ? ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'][roundIdx % 4]
         : sessionMode;
 
       const deckKey = `${sessionMode}::${categoryName}`;
-      const target = drawNextFromDeck(deckKey, pool, rng) || CATALOG[0];
-
-      if (effectiveMode === 'COMPARE') {
-        const pairDistractors = composeDistractors(target, pool, 1, true, rng);
-        const rival = pairDistractors[0] || CATALOG.find(f => f.id !== target.id) || target;
-        const { options, correctIndex } = buildRandomizedOptions(target, [rival], rng);
-        const useSecondClue = roundIdx % 2 === 1;
-        return {
-          roundNum: roundIdx + 1,
-          mode: effectiveMode,
-          category: categoryName,
-          target,
-          options,
-          correctIndex,
-          prompt: `Which pie belongs to: ${useSecondClue ? (target.clue2 || target.clue1) : target.clue1}?`,
-          hints: getDifficultyHints(target, appState.difficulty),
-          hintsUsed: 0,
-          peelStep: 0,
-          answered: false,
-          startMs: Date.now()
-        };
-      }
-
-      const needDistractors = Math.min(3, Math.max(1, pool.length - 1));
-      const requireDistinctPie = effectiveMode === 'FLAG2PIE';
-      const distractors = composeDistractors(target, pool, needDistractors, requireDistinctPie, rng);
-      const { options, correctIndex } = buildRandomizedOptions(target, distractors, rng);
-
-      let prompt = 'Select the matching pie';
-      if (effectiveMode === 'FLAG2PIE') {
-        prompt = `Select the color pie for ${target.name}`;
-      } else if (effectiveMode === 'PIE2FLAG') {
-        prompt = 'Which banner matches this HEX pie?';
-      } else if (effectiveMode === 'PEEL') {
-        prompt = `Peel-Back: Identify ${target.name}`;
-      }
-
-      return {
-        roundNum: roundIdx + 1,
-        mode: effectiveMode,
-        category: categoryName,
-        target,
-        options,
-        correctIndex,
-        prompt,
-        hints: getDifficultyHints(target, appState.difficulty),
-        hintsUsed: 0,
-        peelStep: 0,
-        answered: false,
-        startMs: Date.now()
-      };
-    }
-
-    function startSession(overrideMode = null, overrideCategory = null) {
-      clearAdvanceTimer();
-      const mode = overrideMode || appState.mode;
-      const category = overrideCategory || appState.category;
-      const todayStr = formatDateDDMMYYYY(new Date());
-      const rng = mode === 'DAILY'
-        ? createSeededRng(dailySeedNumber(`${todayStr}::${category}`))
-        : Math.random;
-
-      session = {
-        mode,
-        category,
-        dateStr: todayStr,
-        score: 0,
-        streak: 0,
-        maxStreak: 0,
-        correctCount: 0,
-        hintDeductions: 0,
-        roundIdx: 0,
-        rng,
-        currentRound: null,
-        records: []
-      };
-
-      session.currentRound = createRound(0, mode, category, rng);
-      showView('gameView');
-      renderRound();
-
-      if (mode === 'COMPARE') {
-        showToast('Entity clue only — pick Pie A or Pie B', 2000);
-      } else if (mode === 'PEEL') {
-        showToast('Tap Hint to peel clarity & get clues', 2000);
-      }
-    }
-
-    function renderRound() {
-      if (!session || !session.currentRound) return;
-      const r = session.currentRound;
-      const diffMeta = DIFFICULTY_META[appState.difficulty] || DIFFICULTY_META.MEDIUM;
-
-      const hudStats = document.getElementById('quizHudStats');
-      if (hudStats) {
-        hudStats.textContent = `${r.roundNum}/${TOTAL_ROUNDS} • ${session.score} pts • 🔥 ${session.streak}`;
-      }
-
-      const tagEl = document.getElementById('qModeSubsetTag');
-      if (tagEl) tagEl.textContent = `${r.mode} • ${r.category.toUpperCase()}`;
-
-      const ptsTag = document.getElementById('qSlotInfoTag');
-      if (ptsTag) ptsTag.textContent = `${diffMeta.points} PTS`;
-
-      const promptEl = document.getElementById('qPrompt');
-      if (promptEl) promptEl.textContent = r.prompt;
-
-      const hintBtn = document.getElementById('hintBtn');
-      if (hintBtn) {
-        if (diffMeta.maxHints === 0 || r.mode === 'PEEL') {
-          if (r.mode === 'PEEL') {
-            hintBtn.disabled = r.answered || r.peelStep >= 3;
-            hintBtn.textContent = `🧩 Peel ${r.peelStep}/3`;
-          } else {
-            hintBtn.disabled = true;
-            hintBtn.textContent = '🔒 No Hints';
-          }
-        } else {
-          hintBtn.disabled = r.answered || r.hintsUsed >= diffMeta.maxHints;
-          hintBtn.textContent = `💡 Hint ${r.hintsUsed}/${diffMeta.maxHints}`;
-        }
-      }
-
-      const hintStack = document.getElementById('hintStack');
-      if (hintStack) {
-        hintStack.innerHTML = r.hints
-          .slice(0, r.hintsUsed)
-          .map((h, i) => `<div class="hint-line">#${i + 1}: ${h}</div>`)
-          .join('');
-      }
-
-      const fb = document.getElementById('feedbackBanner');
-      if (fb) fb.className = 'feedback-banner';
-
-      // Stimulus area
-      const stim = document.getElementById('stimulusWrap');
-      if (stim) {
-        if (r.mode === 'FLAG2PIE') {
-          stim.innerHTML = `
-            <div class="flag-frame">
-              <img src="${getFlagImageUrl(r.target)}" alt="${r.target.name}" data-flag-id="${r.target.id}" />
-            </div>
-            <div class="hex-pills">${renderHexPillsHtml(r.target)}</div>
-          `;
-        } else if (r.mode === 'PIE2FLAG') {
-          stim.innerHTML = `
-            <div class="pie-disc" style="background:${buildPieGradient(r.target)};"></div>
-            <div class="hex-pills">${renderHexPillsHtml(r.target)}</div>
-          `;
-        } else if (r.mode === 'COMPARE') {
-          const pieA = r.options[0];
-          const pieB = r.options[1] || r.target;
-          stim.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-around;width:100%;gap:14px;">
-              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                <div class="pie-disc" style="background:${buildPieGradient(pieA)};"></div>
-                <span style="font-size:0.75rem;font-weight:800;">Pie A</span>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                <div class="pie-disc" style="background:${buildPieGradient(pieB)};"></div>
-                <span style="font-size:0.75rem;font-weight:800;">Pie B</span>
-              </div>
-            </div>
-          `;
-        } else {
-          // PEEL mode
-          const peelClass = r.peelStep === 0 ? 'peel-blur' : (r.peelStep === 1 ? 'peel-mid' : '');
-          stim.innerHTML = `
-            <div class="flag-frame ${peelClass}">
-              <img src="${getFlagImageUrl(r.target)}" alt="${r.target.name}" data-flag-id="${r.target.id}" />
-            </div>
-            <div class="pie-disc" style="width:84px;background:${buildPieGradient(r.target)};"></div>
-          `;
-        }
-        attachImageFallbacks(stim);
-      }
-
-      // Options grid (strict 2x2)
-      const grid = document.getElementById('optionsGrid');
-      if (grid) {
-        const slotLetters = ['A', 'B', 'C', 'D'];
-        grid.innerHTML = r.options.map((opt, idx) => {
-          const slotBadge = `<span class="ans-slot-badge">${slotLetters[idx] || (idx + 1)}</span>`;
-          if (r.mode === 'COMPARE') {
-            const pieTag = idx === 0 ? 'Pie A' : 'Pie B';
-            return `
-              <button type="button" class="ans-card" data-idx="${idx}">
-                ${slotBadge}
-                <div class="ans-pie" style="background:${buildPieGradient(opt)};"></div>
-                <div class="ans-label">${pieTag}</div>
-              </button>
-            `;
-          }
-          if (r.mode === 'FLAG2PIE') {
-            const lbl = diffMeta.showLabels ? `<div class="ans-label">${opt.name}</div>` : '';
-            return `
-              <button type="button" class="ans-card" data-idx="${idx}">
-                ${slotBadge}
-                <div class="ans-pie" style="background:${buildPieGradient(opt)};"></div>
-                ${lbl}
-              </button>
-            `;
-          }
-          // PIE2FLAG or PEEL -> flag choices
-          const lbl = diffMeta.showLabels ? `<div class="ans-label">${opt.name}</div>` : '';
-          return `
-            <button type="button" class="ans-card" data-idx="${idx}">
-              ${slotBadge}
-              <img class="ans-flag-img" src="${getFlagImageUrl(opt)}" alt="${opt.name}" data-flag-id="${opt.id}" />
-              ${lbl}
-            </button>
-          `;
-        }).join('');
-
-        attachImageFallbacks(grid);
-
-        grid.querySelectorAll('.ans-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const chosenIdx = Number(btn.getAttribute('data-idx'));
-            submitAnswer(chosenIdx);
-          });
-        });
-      }
-    }
-
-    function attachImageFallbacks(container) {
-      container.querySelectorAll('img[data-flag-id]').forEach(img => {
-        const id = img.getAttribute('data-flag-id');
-        const flag = CATALOG.find(f => f.id === id) || CATALOG[0];
-        if (imgCache[flag.id] === 'BROKEN') {
-          img.src = getVectorFlagDataUri(flag);
-          return;
-        }
-        img.addEventListener('load', function onLoad() {
-          this.removeEventListener('load', onLoad);
-          if (this.currentSrc && !this.currentSrc.startsWith('data:image/svg+xml')) {
-            imgCache[flag.id] = this.currentSrc;
-            saveImgCache();
-          }
-        });
-        img.addEventListener('error', function onErr() {
-          this.removeEventListener('error', onErr);
-          imgCache[flag.id] = 'BROKEN';
-          saveImgCache();
-          this.src = getVectorFlagDataUri(flag);
-        });
-      });
-    }
-
-    function handleHintOrPeel() {
-      if (!session || !session.currentRound || session.currentRound.answered) return;
-      const r = session.currentRound;
-      const diffMeta = DIFFICULTY_META[appState.difficulty] || DIFFICULTY_META.MEDIUM;
-
-      if (r.mode === 'PEEL') {
-        if (r.peelStep >= 3) return;
-        r.peelStep += 1;
-        if (r.peelStep <= r.hints.length) {
-          r.hintsUsed = Math.max(r.hintsUsed, r.peelStep);
-        }
-        session.hintDeductions += 10;
-        playTone('tap');
-        triggerHaptic(16);
-        renderRound();
-        return;
-      }
-
-      if (diffMeta.maxHints === 0 || r.hintsUsed >= diffMeta.maxHints) return;
-      r.hintsUsed += 1;
-      session.hintDeductions += diffMeta.hintCost;
-      playTone('tap');
-      triggerHaptic(16);
-      renderRound();
-    }
-
-    function submitAnswer(chosenIdx) {
-      if (!session || !session.currentRound || session.currentRound.answered) return;
-      const r = session.currentRound;
-      r.answered = true;
-
-      const isCorrect = chosenIdx === r.correctIndex;
-      const diffMeta = DIFFICULTY_META[appState.difficulty] || DIFFICULTY_META.MEDIUM;
-      const elapsedMs = Math.max(250, Date.now() - r.startMs);
-
-      let earned = 0;
-      if (isCorrect) {
-        const penalty = r.hintsUsed * diffMeta.hintCost + (r.mode === 'PEEL' ? r.peelStep * 10 : 0);
-        earned = Math.max(25, diffMeta.points - penalty);
-        session.score += earned;
-        session.streak += 1;
-        session.maxStreak = Math.max(session.maxStreak, session.streak);
-        session.correctCount += 1;
-        appState.streak = session.streak;
-        appState.bestStreak = Math.max(appState.bestStreak, appState.streak);
-        appState.bestScore = Math.max(appState.bestScore, session.score);
-        appState.weakIds = (appState.weakIds || []).filter(id => id !== r.target.id);
-        playTone('ok');
-        triggerHaptic(20);
-      } else {
-        session.streak = 0;
-        appState.streak = 0;
-        if (!appState.weakIds.includes(r.target.id)) {
-          appState.weakIds.push(r.target.id);
-        }
-        playTone('bad');
-        triggerHaptic([35, 45, 35]);
-      }
-
-      saveState();
-      updateLobbyStats();
-
-      // Highlight cards in green/red
-      const cards = document.querySelectorAll('#optionsGrid .ans-card');
-      cards.forEach((card, idx) => {
-        card.disabled = true;
-        if (idx === r.correctIndex) {
-          card.classList.add('state-correct');
-          const tag = document.createElement('span');
-          tag.className = 'ans-verdict';
-          tag.textContent = '✓ RIGHT';
-          card.appendChild(tag);
-        } else if (idx === chosenIdx && !isCorrect) {
-          card.classList.add('state-wrong');
-          const tag = document.createElement('span');
-          tag.className = 'ans-verdict';
-          tag.textContent = '✕ WRONG';
-          card.appendChild(tag);
-        }
-      });
-
-      const fb = document.getElementById('feedbackBanner');
-      const fbText = document.getElementById('feedbackText');
-      const fbPts = document.getElementById('feedbackPts');
-      if (fb && fbText && fbPts) {
-        fb.className = `feedback-banner show ${isCorrect ? 'ok' : 'bad'}`;
-        fbText.textContent = isCorrect
-          ? `✓ Correct: ${r.target.name}`
-          : `✕ Answer: ${r.target.name}`;
-        fbPts.textContent = isCorrect ? `+${earned} pts` : '0 pts';
-      }
-
-      const hudStats = document.getElementById('quizHudStats');
-      if (hudStats) {
-        hudStats.textContent = `${r.roundNum}/${TOTAL_ROUNDS} • ${session.score} pts • 🔥 ${session.streak}`;
-      }
-
-      session.records.push({
-        roundNum: r.roundNum,
-        mode: r.mode,
-        target: r.target,
-        chosen: r.options[chosenIdx] || null,
-        isCorrect,
-        earned,
-        hintsUsed: r.hintsUsed,
-        elapsedMs
-      });
-
-      // Auto-advance after 1250ms with visual bar
-      const bar = document.getElementById('advanceBar');
-      const fill = document.getElementById('advanceFill');
-      if (bar && fill) {
-        bar.classList.add('active');
-        fill.style.animation = 'none';
-        void fill.offsetWidth;
-        fill.style.animation = 'shrinkBar 1250ms linear forwards';
-      }
-
-      advanceTimer = setTimeout(() => {
-        if (!session) return;
-        if (session.roundIdx + 1 < TOTAL_ROUNDS) {
-          session.roundIdx += 1;
-          session.currentRound = createRound(session.roundIdx, session.mode, session.category, session.rng);
-          renderRound();
-        } else {
-          appState.lastSession = {
-            dateStr: session.dateStr,
-            mode: session.mode,
-            category: session.category,
-            difficulty: appState.difficulty,
-            score: session.score,
-            correctCount: session.correctCount,
-            totalRounds: TOTAL_ROUNDS,
-            maxStreak: session.maxStreak,
-            hintDeductions: session.hintDeductions,
-            records: session.records.map(rec => ({
-              roundNum: rec.roundNum,
-              mode: rec.mode,
-              targetId: rec.target.id,
-              chosenId: rec.chosen ? rec.chosen.id : null,
-              isCorrect: rec.isCorrect,
-              earned: rec.earned,
-              hintsUsed: rec.hintsUsed,
-              elapsedMs: rec.elapsedMs
-            }))
-          };
-          saveState();
-          showView('scorecardView');
-        }
-      }, 1250);
-    }
-
-    /* ========================================================================
-       6. SCORECARD & INTERACTIVE FLAG ATLAS
-       ======================================================================== */
-    function renderScorecard() {
-      const summaryEl = document.getElementById('scoreSummaryGrid');
-      const logEl = document.getElementById('roundLogList');
-      const data = session && session.records.length
-        ? {
-            dateStr: session.dateStr,
-            score: session.score,
-            correctCount: session.correctCount,
-            totalRounds: session.records.length,
-            maxStreak: session.maxStreak,
-            hintDeductions: session.hintDeductions,
-            records: session.records.map(r => ({
-              roundNum: r.roundNum,
-              target: r.target,
-              chosen: r.chosen,
-              isCorrect: r.isCorrect,
-              earned: r.earned,
-              elapsedMs: r.elapsedMs
-            }))
-          }
-        : (appState.lastSession ? {
-            ...appState.lastSession,
-            records: (appState.lastSession.records || []).map(r => ({
-              roundNum: r.roundNum,
-              target: CATALOG.find(f => f.id === r.targetId) || CATALOG[0],
-              chosen: r.chosenId ? (CATALOG.find(f => f.id === r.chosenId) || null) : null,
-              isCorrect: r.isCorrect,
-              earned: r.earned,
-              elapsedMs: r.elapsedMs
-            }))
-          } : null);
-
-      if (!data) {
-        if (summaryEl) summaryEl.innerHTML = '<div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">NO RUNS</div></div>';
-        if (logEl) logEl.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Complete a session to see round-by-round results.</div>';
-        return;
-      }
-
-      const acc = data.totalRounds ? Math.round((data.correctCount / data.totalRounds) * 100) : 0;
-      const avgSec = data.records.length
-        ? (data.records.reduce((a, b) => a + (b.elapsedMs || 0), 0) / data.records.length / 1000).toFixed(1)
-        : '0.0';
-
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <div class="stat-box"><div class="stat-val">${data.score}</div><div class="stat-lbl">SCORE</div></div>
-          <div class="stat-box"><div class="stat-val">${acc}%</div><div class="stat-lbl">ACCURACY</div></div>
-          <div class="stat-box"><div class="stat-val">${data.maxStreak}</div><div class="stat-lbl">MAX STREAK</div></div>
-          <div class="stat-box"><div class="stat-val">${avgSec}s</div><div class="stat-lbl">AVG TIME</div></div>
-          <div class="stat-box"><div class="stat-val">-${data.hintDeductions || 0}</div><div class="stat-lbl">HINT PTS</div></div>
-          <div class="stat-box"><div class="stat-val">${data.dateStr}</div><div class="stat-lbl">DATE</div></div>
-        `;
-      }
-
-      if (logEl) {
-        logEl.innerHTML = data.records.map(rec => `
-          <div class="round-item ${rec.isCorrect ? 'ok' : 'bad'}" data-open-id="${rec.target.id}">
-            <div class="atlas-mini-pie" style="background:${buildPieGradient(rec.target)};"></div>
-            <div>
-              <div style="font-size:0.82rem;font-weight:800;">#${rec.roundNum} ${rec.target.name}</div>
-              <div style="font-size:0.7rem;color:var(--muted);">
-                ${rec.isCorrect ? '✓ Right' : `✕ Picked ${rec.chosen ? rec.chosen.name : '—'}`} • ${((rec.elapsedMs || 0) / 1000).toFixed(1)}s
-              </div>
-            </div>
-            <div style="font-size:0.78rem;font-weight:800;color:${rec.isCorrect ? 'var(--ok)' : 'var(--bad)'};">
-              ${rec.isCorrect ? `+${rec.earned}` : '0'}
-            </div>
-          </div>
-        `).join('');
-
-        logEl.querySelectorAll('[data-open-id]').forEach(el => {
-          el.addEventListener('click', () => openDetailModal(el.getAttribute('data-open-id')));
-        });
-      }
-    }
-
-    let selectedHexFilter = '';
-    let currentModalFlagId = null;
-    let filteredAtlasIds = [];
-
-    function renderHexFilterChips() {
-      const row = document.getElementById('hexFilterRow');
-      if (!row) return;
-      const counts = new Map();
-      for (const f of CATALOG) {
-        for (const [hex] of f.colors) {
-          counts.set(hex, (counts.get(hex) || 0) + 1);
-        }
-      }
-      const topHexes = [...counts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 14)
-        .map(([h]) => h);
-
-      const allChip = `<button type="button" class="hex-chip ${selectedHexFilter === '' ? 'active' : ''}" data-hex="">All HEX</button>`;
-      const chips = topHexes.map(h => `
-        <button type="button" class="hex-chip ${selectedHexFilter === h ? 'active' : ''}" data-hex="${h}">
-          <span class="hex-dot" style="background:${h};"></span>${h}
-        </button>
-      `).join('');
-
-      row.innerHTML = allChip + chips;
-      row.querySelectorAll('.hex-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedHexFilter = btn.getAttribute('data-hex') || '';
-          renderHexFilterChips();
-          renderAtlas();
-        });
-      });
-    }
-
-    function renderAtlas() {
-      const grid = document.getElementById('atlasGrid');
-      const q = (document.getElementById('atlasSearchInput')?.value || '').trim().toLowerCase();
-      if (!grid) return;
-
-      const basePool = getPoolForCategory(appState.category);
-      const matches = basePool.filter(f => {
-        if (selectedHexFilter && !f.colors.some(([h]) => h === selectedHexFilter)) return false;
-        if (!q) return true;
-        const hexMatch = f.colors.some(([h]) => h.toLowerCase().includes(q));
-        return (
-          f.name.toLowerCase().includes(q) ||
-          f.cat.toLowerCase().includes(q) ||
-          (f.region || '').toLowerCase().includes(q) ||
-          (f.fact || '').toLowerCase().includes(q) ||
-          hexMatch
-        );
-      });
-
-      filteredAtlasIds = matches.map(m => m.id);
-      grid.innerHTML = matches.map(f => `
-        <button type="button" class="atlas-card" data-id="${f.id}">
-          <div class="atlas-card-top">
-            <img class="atlas-thumb" src="${getFlagImageUrl(f)}" alt="${f.name}" data-flag-id="${f.id}" />
-            <div class="atlas-mini-pie" style="background:${buildPieGradient(f)};"></div>
-          </div>
-          <div class="atlas-name">${f.name}</div>
-          <div class="atlas-cat">${f.cat}</div>
-        </button>
-      `).join('');
-
-      attachImageFallbacks(grid);
-      grid.querySelectorAll('.atlas-card').forEach(card => {
-        card.addEventListener('click', () => openDetailModal(card.getAttribute('data-id')));
-      });
-    }
-
-    function openDetailModal(flagId, activeHex = '') {
-      const flag = CATALOG.find(f => f.id === flagId) || CATALOG[0];
-      currentModalFlagId = flag.id;
-
-      const modal = document.getElementById('detailModal');
-      document.getElementById('modalTitle').textContent = flag.name;
-      document.getElementById('modalSub').textContent = `${flag.cat} • ${flag.region || ''}`;
-
-      const img = document.getElementById('modalFlagImg');
-      img.src = getFlagImageUrl(flag);
-      img.alt = flag.name;
-      img.onerror = () => { img.src = fallbackFlagDataUri(flag); };
-
-      const pie = document.getElementById('modalPie');
-      pie.style.background = buildPieGradient(flag);
-
-      const pillsEl = document.getElementById('modalHexPills');
-      pillsEl.innerHTML = renderHexPillsHtml(flag, activeHex);
-      pillsEl.querySelectorAll('.hex-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          const hx = pill.getAttribute('data-hex');
-          openDetailModal(flag.id, hx);
-          pie.style.transform = 'scale(1.06)';
-          setTimeout(() => { pie.style.transform = 'scale(1)'; }, 180);
-        });
-      });
-
-      document.getElementById('modalFact').textContent = flag.fact || flag.clue1 || '';
-
-      const similar = CATALOG
-        .filter(other => other.id !== flag.id)
-        .map(other => ({ flag: other, score: colorSimilarityScore(flag, other) }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
-
-      const simRow = document.getElementById('modalSimilarRow');
-      simRow.innerHTML = similar.map(s => `
-        <button type="button" class="similar-btn" data-sim-id="${s.flag.id}">
-          <div class="atlas-mini-pie" style="width:36px;height:36px;background:${buildPieGradient(s.flag)};"></div>
-          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${s.flag.name}</span>
-        </button>
-      `).join('');
-      simRow.querySelectorAll('[data-sim-id]').forEach(btn => {
-        btn.addEventListener('click', () => openDetailModal(btn.getAttribute('data-sim-id')));
-      });
-
-      modal.classList.add('open');
-      try { history.pushState({ modalFlagId: flag.id }, ''); } catch (_) {}
-    }
-
-    function stepModalFlag(delta) {
-      const list = filteredAtlasIds.length ? filteredAtlasIds : CATALOG.map(f => f.id);
-      const idx = list.indexOf(currentModalFlagId);
-      const nextIdx = (idx + delta + list.length) % list.length;
-      openDetailModal(list[nextIdx]);
-    }
-
-    /* ========================================================================
-       7. 7-SECOND RANDOMIZED 3D WIREFRAME GLOBE SPLASH SCREEN
-       ======================================================================== */
-    let splashRunning = false;
-    let splashStartMs = 0;
-    let splashRafId = null;
-    let splashTimeoutId = null;
-    let splashWatchdogId = null;
-    let splashOrbitFlags = [];
-    const splashFlagImgCache = new Map();
-    const SPLASH_DURATION_MS = 7000;
-
-    function prepareSplashOrbitFlags() {
-      const pool = getPoolForCategory(appState.category);
-      const source = pool.length >= 6 ? pool : CATALOG;
-      const picked = fisherYatesShuffle(source).slice(0, Math.min(14, source.length));
-      splashOrbitFlags = picked.map((f, idx) => ({
-        flag: f,
-        angleOffset: (idx / picked.length) * Math.PI * 2,
-        tilt: ((idx % 3) - 1) * 0.34,
-        radiusFactor: idx % 2 === 0 ? 1.32 : 1.54
-      }));
-
-      for (const item of splashOrbitFlags) {
-        if (!splashFlagImgCache.has(item.flag.id)) {
-          const im = new Image();
-          im.crossOrigin = 'anonymous';
-          im.src = imgCache[item.flag.id] === 'BROKEN'
-            ? getVectorFlagDataUri(item.flag)
-            : getFlagImageUrl(item.flag);
-          im.onerror = () => {
-            imgCache[item.flag.id] = 'BROKEN';
-            im.src = getVectorFlagDataUri(item.flag);
-          };
-          splashFlagImgCache.set(item.flag.id, im);
-        }
-      }
-    }
-
-    function ensureSplashCanvasSize(canvas) {
-      const rect = canvas.getBoundingClientRect();
-      const cssW = Math.max(240, Math.floor(rect.width || window.innerWidth || 360));
-      const cssH = Math.max(220, Math.floor(rect.height || 320));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const targetW = Math.floor(cssW * dpr);
-      const targetH = Math.floor(cssH * dpr);
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      }
-      return { cssW, cssH, dpr };
-    }
-
-    function projectSphere(lat, lon, rotY, tiltX, cx, cy, r) {
-      const cosLat = Math.cos(lat);
-      const x0 = cosLat * Math.cos(lon + rotY);
-      const y0 = Math.sin(lat);
-      const z0 = cosLat * Math.sin(lon + rotY);
-
-      const cosT = Math.cos(tiltX);
-      const sinT = Math.sin(tiltX);
-      const y1 = y0 * cosT - z0 * sinT;
-      const z1 = y0 * sinT + z0 * cosT;
-
-      return {
-        x: cx + x0 * r,
-        y: cy - y1 * r,
-        z: z1
-      };
-    }
-
-    function renderSplashFrame() {
-      if (!splashRunning) return;
-      const now = Date.now();
-      const elapsed = Math.max(0, now - splashStartMs);
-      const remainingSec = Math.max(0, (SPLASH_DURATION_MS - elapsed) / 1000).toFixed(1);
-      const pct = Math.min(100, (elapsed / SPLASH_DURATION_MS) * 100);
-
-      const timerEl = document.getElementById('splashTimerText');
-      const fillEl = document.getElementById('splashProgressFill');
-      if (timerEl) timerEl.textContent = `${remainingSec}s`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
-
-      if (elapsed >= SPLASH_DURATION_MS) {
-        dismissSplash();
-        return;
-      }
-
-      const canvas = document.getElementById('splashCanvas');
-      if (canvas) {
-        try {
-          const { cssW, cssH, dpr } = ensureSplashCanvasSize(canvas);
-          const ctx = canvas.getContext('2d');
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, cssW, cssH);
-
-          const cx = cssW / 2;
-          const cy = cssH / 2;
-          const globeR = Math.min(cssW * 0.27, cssH * 0.34, 130);
-          const rotY = elapsed * 0.00085;
-          const tiltX = 0.32;
-
-          // Draw wireframe latitude & longitude rings
-          ctx.lineWidth = 1;
-          for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
-            const lat = (latDeg * Math.PI) / 180;
-            ctx.beginPath();
-            for (let step = 0; step <= 48; step++) {
-              const lon = (step / 48) * Math.PI * 2;
-              const p = projectSphere(lat, lon, rotY, tiltX, cx, cy, globeR);
-              if (step === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
-            }
-            ctx.strokeStyle = latDeg === 0 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(125, 211, 252, 0.18)';
-            ctx.stroke();
-          }
-
-          for (let lonDeg = 0; lonDeg < 180; lonDeg += 30) {
-            const lon0 = (lonDeg * Math.PI) / 180;
-            ctx.beginPath();
-            for (let step = 0; step <= 48; step++) {
-              const lat = -Math.PI / 2 + (step / 48) * Math.PI;
-              const p = projectSphere(lat, lon0, rotY, tiltX, cx, cy, globeR);
-              if (step === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
-            }
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.18)';
-            ctx.stroke();
-          }
-
-          // Outer rim circle
-          ctx.beginPath();
-          ctx.arc(cx, cy, globeR, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          // Orbiting flag tiles sorted by z depth
-          const orbitSpeed = elapsed * 0.00115;
-          const tiles = splashOrbitFlags.map(item => {
-            const theta = item.angleOffset + orbitSpeed;
-            const ox = Math.cos(theta) * globeR * item.radiusFactor;
-            const oz = Math.sin(theta) * globeR * item.radiusFactor;
-            const oy = Math.sin(theta * 1.4 + item.tilt) * globeR * 0.42;
-            const scale = 0.72 + ((oz + globeR * 1.6) / (globeR * 3.2)) * 0.45;
-            return { ...item, sx: cx + ox, sy: cy + oy, sz: oz, scale };
-          }).sort((a, b) => a.sz - b.sz);
-
-          for (const t of tiles) {
-            const w = 44 * t.scale;
-            const h = 30 * t.scale;
-            const x0 = t.sx - w / 2;
-            const y0 = t.sy - h / 2;
-            ctx.save();
-            ctx.globalAlpha = t.sz < 0 ? 0.52 : 0.96;
-            const im = splashFlagImgCache.get(t.flag.id);
-            if (im && im.complete && im.naturalWidth > 0) {
-              ctx.drawImage(im, x0, y0, w, h);
-            } else {
-              const fbIm = splashFlagImgCache.get(t.flag.id + '_vec') || (function () {
-                const v = new Image();
-                v.src = getVectorFlagDataUri(t.flag);
-                splashFlagImgCache.set(t.flag.id + '_vec', v);
-                return v;
-              })();
-              if (fbIm.complete && fbIm.naturalWidth > 0) {
-                ctx.drawImage(fbIm, x0, y0, w, h);
-              } else {
-                ctx.fillStyle = t.flag.colors?.[0]?.[0] || '#1e40af';
-                ctx.fillRect(x0, y0, w, h);
-              }
-            }
-            ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x0, y0, w, h);
-            ctx.restore();
-          }
-        } catch (_) {}
-      }
-
-      splashRafId = requestAnimationFrame(renderSplashFrame);
-    }
-
-    function startSplash7s() {
-      dismissSplash(false);
-      splashRunning = true;
-      splashStartMs = Date.now();
-      prepareSplashOrbitFlags();
-
-      const capEl = document.getElementById('splashSubsetCaption');
-      if (capEl) capEl.textContent = `Orbiting ${splashOrbitFlags.length} shuffled banners (${appState.category})`;
-
-      const overlay = document.getElementById('splashScreen');
-      if (overlay) {
-        overlay.classList.add('open');
-        overlay.style.display = 'flex';
-      }
-
-      renderSplashFrame();
-      splashTimeoutId = setTimeout(() => dismissSplash(), SPLASH_DURATION_MS + 60);
-      splashWatchdogId = setInterval(() => {
-        if (!splashRunning) return;
-        if (Date.now() - splashStartMs >= SPLASH_DURATION_MS) dismissSplash();
-      }, 200);
-    }
-
-    function dismissSplash(playTap = true) {
-      splashRunning = false;
-      if (splashRafId) { cancelAnimationFrame(splashRafId); splashRafId = null; }
-      if (splashTimeoutId) { clearTimeout(splashTimeoutId); splashTimeoutId = null; }
-      if (splashWatchdogId) { clearInterval(splashWatchdogId); splashWatchdogId = null; }
-
-      const overlay = document.getElementById('splashScreen');
-      if (overlay) {
-        overlay.classList.remove('open');
-        overlay.style.display = 'none';
-      }
-      if (playTap) playTone('tap');
-    }
-
-    /* ========================================================================
-       8. VIEW ROUTING, FULLSCREEN, BACK STACK & ANDROID BACK HANDLER
-       ======================================================================== */
-    let currentViewId = 'lobbyView';
-    const navStack = ['lobbyView'];
-
-    function isFullscreenActive() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.body.classList.contains('vp-pseudo-fullscreen')
-      );
-    }
-
-    function syncFullscreenUI() {
-      const active = isFullscreenActive();
-      const drawerBtn = document.getElementById('toggleFullscreenBtn');
-      const topBtn = document.getElementById('topFullscreenBtn');
-      if (drawerBtn) drawerBtn.textContent = `⛶ Fullscreen: ${active ? 'On' : 'Off'}`;
-      if (topBtn) topBtn.textContent = active ? '🗗' : '⛶';
-    }
-
-    async function setFullscreenMode(enable, persist = true) {
-      try {
-        if (enable) {
-          const root = document.documentElement;
-          const req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
-          if (req) {
-            await req.call(root);
-          } else {
-            document.body.classList.add('vp-pseudo-fullscreen');
-          }
-          if (persist) {
-            appState.fullscreenOn = true;
-            saveState();
-          }
-        } else {
-          const docExit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-          if ((document.fullscreenElement || document.webkitFullscreenElement) && docExit) {
-            await docExit.call(document);
-          }
-          document.body.classList.remove('vp-pseudo-fullscreen');
-          if (persist) {
-            appState.fullscreenOn = false;
-            saveState();
-          }
-        }
-      } catch (_) {
-        document.body.classList.toggle('vp-pseudo-fullscreen', Boolean(enable));
-        if (persist) {
-          appState.fullscreenOn = Boolean(enable);
-          saveState();
-        }
-      }
-      syncFullscreenUI();
-    }
-
-    function toggleFullscreenMode() {
-      const next = !isFullscreenActive();
-      setFullscreenMode(next, true).then(() => {
-        showToast(isFullscreenActive() ? 'Fullscreen enabled' : 'Fullscreen exited', 2000);
-      });
-    }
-
-    function showView(viewId, pushHist = true) {
-      clearAdvanceTimer();
-      currentViewId = viewId;
-      document.querySelectorAll('.view-section').forEach(sec => {
-        sec.classList.toggle('active', sec.id === viewId);
-      });
-      if (viewId === 'atlasView') {
-        renderHexFilterChips();
-        renderAtlas();
-      }
-      if (viewId === 'scorecardView') renderScorecard();
-
-      if (pushHist) {
-        if (navStack[navStack.length - 1] !== viewId) {
-          navStack.push(viewId);
-        }
-        try { history.pushState({ viewId, stackLen: navStack.length }, ''); } catch (_) {}
-      }
-    }
-
-    function handleBackNavigation() {
-      if (splashRunning) {
-        dismissSplash();
-        return true;
-      }
-      const modalBackdrop = document.getElementById('detailModal');
-      if (modalBackdrop?.classList.contains('open')) {
-        modalBackdrop.classList.remove('open');
-        return true;
-      }
-      const drawer = document.getElementById('drawerPanel');
-      if (drawer?.classList.contains('open')) {
-        setDrawer(false);
-        return true;
-      }
-      if (currentViewId !== 'lobbyView') {
-        if (navStack.length > 1) navStack.pop();
-        const prev = navStack[navStack.length - 1] || 'lobbyView';
-        showView(prev === currentViewId ? 'lobbyView' : prev, false);
-        return true;
-      }
-      return false;
-    }
-
-    // Expose hooks for Android WebView wrappers
-    window.onAndroidBackPressed = function () {
-      return handleBackNavigation();
-    };
-    window.VexilloPieBackHandler = {
-      handleBack: function () {
-        return handleBackNavigation();
-      }
-    };
-
-    function setDrawer(open) {
-      const backdrop = document.getElementById('drawerBackdrop');
-      const panel = document.getElementById('drawerPanel');
-      if (!backdrop || !panel) return;
-      backdrop.classList.toggle('open', open);
-      panel.classList.toggle('open', open);
-    }
-
-    function populateCategorySelects() {
-      const selects = [
-        document.getElementById('lobbyCategorySelect'),
-        document.getElementById('drawerCategorySelect')
-      ];
-      selects.forEach(sel => {
-        if (!sel) return;
-        sel.innerHTML = CATEGORIES.map(cat => {
-          const count = getPoolForCategory(cat).length;
-          return `<option value="${cat}">${cat} (${count})</option>`;
-        }).join('');
-        sel.value = appState.category;
-      });
-    }
-
-    function syncDifficultyUI() {
-      document.querySelectorAll('[data-diff]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-diff') === appState.difficulty);
-      });
-    }
-
-    function syncModeUI() {
-      document.querySelectorAll('#modesGrid .mode-card').forEach(card => {
-        card.classList.toggle('selected', card.getAttribute('data-mode') === appState.mode);
-      });
-    }
-
-    function updateLobbyStats() {
-      const todayStr = formatDateDDMMYYYY(new Date());
-      document.getElementById('statBest').textContent = String(appState.bestScore || 0);
-      document.getElementById('statStreak').textContent = String(appState.streak || 0);
-      document.getElementById('statWeak').textContent = String((appState.weakIds || []).length);
-      document.getElementById('statDailyDate').textContent = todayStr;
-      document.getElementById('dailyModeSub').textContent = `Seeded ${todayStr}`;
-      document.getElementById('weakModeSub').textContent = `${(appState.weakIds || []).length} missed banners saved`;
-      document.getElementById('toggleSoundBtn').textContent = `🔊 Sound: ${appState.soundOn ? 'On' : 'Off'}`;
-      document.getElementById('toggleHapticsBtn').textContent = `📳 Haptics: ${appState.hapticsOn ? 'On' : 'Off'}`;
-    }
-
-    function bindUI() {
-      populateCategorySelects();
-      syncDifficultyUI();
-      syncModeUI();
-
-      document.getElementById('splashSkipBtn')?.addEventListener('click', () => dismissSplash(true));
-      document.getElementById('topGlobeBtn')?.addEventListener('click', startSplash7s);
-      document.getElementById('topFullscreenBtn')?.addEventListener('click', toggleFullscreenMode);
-      document.getElementById('toggleFullscreenBtn')?.addEventListener('click', () => {
-        setDrawer(false);
-        toggleFullscreenMode();
-      });
-
-      document.addEventListener('fullscreenchange', syncFullscreenUI);
-      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-
-      document.getElementById('burgerBtn')?.addEventListener('click', () => setDrawer(true));
-      document.getElementById('drawerCloseBtn')?.addEventListener('click', () => setDrawer(false));
-      document.getElementById('drawerBackdrop')?.addEventListener('click', () => setDrawer(false));
-
-      document.getElementById('navLobbyBtn')?.addEventListener('click', () => { setDrawer(false); showView('lobbyView'); });
-      document.getElementById('navAtlasBtn')?.addEventListener('click', () => { setDrawer(false); showView('atlasView'); });
-      document.getElementById('navScorecardBtn')?.addEventListener('click', () => { setDrawer(false); showView('scorecardView'); });
-      document.getElementById('navSplashBtn')?.addEventListener('click', () => { setDrawer(false); startSplash7s(); });
-
-      const onCatChange = (val) => {
-        if (!CATEGORIES.includes(val)) return;
-        appState.category = val;
-        saveState();
-        populateCategorySelects();
-        if (currentViewId === 'atlasView') renderAtlas();
-        showToast(`Subset: ${val}`, 2000);
-      };
-      document.getElementById('lobbyCategorySelect')?.addEventListener('change', e => onCatChange(e.target.value));
-      document.getElementById('drawerCategorySelect')?.addEventListener('change', e => onCatChange(e.target.value));
-
-      document.querySelectorAll('[data-diff]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const d = btn.getAttribute('data-diff');
-          if (!DIFFICULTY_META[d]) return;
-          appState.difficulty = d;
-          saveState();
-          syncDifficultyUI();
-          showToast(`Difficulty: ${DIFFICULTY_META[d].label}`, 2000);
-        });
-      });
-
-      document.querySelectorAll('#modesGrid .mode-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const m = card.getAttribute('data-mode');
-          if (!PLAYABLE_MODES.includes(m)) return;
-          appState.mode = m;
-          saveState();
-          syncModeUI();
-          playTone('tap');
-        });
-      });
-
-      document.getElementById('startSessionBtn')?.addEventListener('click', () => startSession());
-      document.getElementById('openAtlasBtn')?.addEventListener('click', () => showView('atlasView'));
-      document.getElementById('openScoreBtn')?.addEventListener('click', () => showView('scorecardView'));
-      document.getElementById('backToLobbyBtn')?.addEventListener('click', () => showView('lobbyView'));
-      document.getElementById('scoreBackLobbyBtn')?.addEventListener('click', () => showView('lobbyView'));
-      document.getElementById('atlasBackLobbyBtn')?.addEventListener('click', () => showView('lobbyView'));
-      document.getElementById('hintBtn')?.addEventListener('click', handleHintOrPeel);
-
-      document.getElementById('scoreReplayBtn')?.addEventListener('click', () => {
-        startSession(session ? session.mode : appState.mode, session ? session.category : appState.category);
-      });
-      document.getElementById('scoreDrillWeakBtn')?.addEventListener('click', () => {
-        startSession('WEAK', appState.category);
-      });
-
-      document.getElementById('atlasSearchInput')?.addEventListener('input', renderAtlas);
-
-      document.getElementById('modalCloseBtn')?.addEventListener('click', () => {
-        document.getElementById('detailModal')?.classList.remove('open');
-      });
-      document.getElementById('detailModal')?.addEventListener('click', e => {
-        if (e.target.id === 'detailModal') e.currentTarget.classList.remove('open');
-      });
+<!-- ... existing code ... -->
       document.getElementById('modalPrevBtn')?.addEventListener('click', () => stepModalFlag(-1));
       document.getElementById('modalNextBtn')?.addEventListener('click', () => stepModalFlag(1));
 
+      // Swipe navigation inside detail modal
+      const modalBox = document.getElementById('detailModalBox');
+      let touchStartX = 0;
+      let touchStartY = 0;
+      modalBox?.addEventListener('touchstart', (e) => {
+        try {
+          if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        } catch (_) {}
+      }, { passive: true });
+      modalBox?.addEventListener('touchend', (e) => {
+        try {
+          if (e.changedTouches && e.changedTouches.length === 1) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              stepModalFlag(dx < 0 ? 1 : -1);
+            }
+          }
+        } catch (_) {}
+      }, { passive: true });
+
       document.getElementById('toggleSoundBtn')?.addEventListener('click', () => {
-        appState.soundOn = !appState.soundOn;
-        saveState();
-        updateLobbyStats();
-        showToast(appState.soundOn ? 'Sound enabled' : 'Sound muted', 2000);
-      });
-
-      document.getElementById('toggleHapticsBtn')?.addEventListener('click', () => {
-        appState.hapticsOn = !appState.hapticsOn;
-        saveState();
-        updateLobbyStats();
-        showToast(appState.hapticsOn ? 'Haptics enabled' : 'Haptics off', 2000);
-      });
-
-      document.getElementById('clearImgCacheBtn')?.addEventListener('click', () => {
-        imgCache = {};
-        saveImgCache();
-        setDrawer(false);
-        showToast('Flag image cache cleared', 2000);
-        if (currentViewId === 'atlasView') renderAtlas();
-      });
-
-      window.addEventListener('popstate', () => {
-        const handled = handleBackNavigation();
-        if (!handled && currentViewId === 'lobbyView') {
-          try { history.pushState({ viewId: 'lobbyView', stackLen: navStack.length }, ''); } catch (_) {}
-        }
-      });
-    }
-
-    function boot() {
-      try {
-        try { history.replaceState({ viewId: 'lobbyView', stackLen: navStack.length }, ''); } catch (_) {}
-        updateLobbyStats();
-        bindUI();
-        syncFullscreenUI();
-        if (appState.fullscreenOn) {
-          setFullscreenMode(true, false);
-        }
+<!-- ... existing code ... -->
         renderHexFilterChips();
         renderAtlas();
         startSplash7s();
       } catch (err) {
-        console.error('VexilloPie v1.23.00 boot error:', err);
-        renderAtlas();
+        console.error('VexilloPie v1.26.00 boot error:', err);
+        try { renderAtlas(); } catch (_) {}
       }
     }
 
