@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.29.00</title>
+<title>VexilloPie v1.30.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.29.00 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
+     VEXILLOPIE v1.30.00 — FULL-VIEWPORT MOBILE & OFFLINE WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -1152,7 +1152,7 @@
       <span class="brand-title">VexilloPie</span>
     </div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.29.00</span>
+      <span class="status-badge" id="topBadge">v1.30.00</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -1249,7 +1249,6 @@
             <span id="qTagLeft">PIE → FLAG • ALL FLAGS</span>
             <span id="qTagRight">115 PTS</span>
           </div>
-          <h2 class="q-prompt" id="qPrompt">Which flag matches this HEX pie?</h2>
 
           <div class="stimulus-wrap" id="stimulusWrap"></div>
 
@@ -1915,7 +1914,7 @@
   /* ==========================================================================
      6. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
      ========================================================================== */
-  const STATE_KEY = 'vexillopie_v12900_state';
+  const STATE_KEY = 'vexillopie_v13000_state';
   const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
   const DIFF_CONFIG = {
     EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showFlagThumbInPill: true, lookalikes: 1 },
@@ -2361,14 +2360,12 @@
         }
       }
 
-      const promptEl = document.getElementById('qPrompt');
       const stimWrap = document.getElementById('stimulusWrap');
       const ansGrid = document.getElementById('answersGrid');
       const statusText = document.getElementById('advanceStatusText');
       if (statusText) statusText.textContent = 'Select an answer';
 
       if (effMode === 'COMPARE') {
-        if (promptEl) promptEl.textContent = `Which pie matches: ${target.name}?`;
         const distractors = buildRoundOptions(target, pool, roundState.difficulty, roundState.rng);
         const foil = distractors.find((d) => d.id !== target.id) || pool[0];
         const pair = shuffleArray([target, foil], roundState.rng);
@@ -2402,7 +2399,6 @@
       roundState.options = options;
 
       if (effMode === 'PIE2FLAG') {
-        if (promptEl) promptEl.textContent = 'Which flag matches this HEX pie?';
         if (stimWrap) {
           stimWrap.innerHTML = `
             <div class="pie-circle pie-lg" id="mainPieCircle" style="background:${buildConicGradient(target.colors)};"></div>
@@ -2411,13 +2407,11 @@
         }
         showToast2s('Match the HEX pie to the flag');
       } else if (effMode === 'FLAG2PIE') {
-        if (promptEl) promptEl.textContent = `Which HEX pie belongs to ${target.name}?`;
         if (stimWrap) {
           stimWrap.innerHTML = renderFlagImageHtml(target, 'stim', '');
         }
         showToast2s('Select the matching HEX pie');
       } else {
-        if (promptEl) promptEl.textContent = 'Peel-Back: Identify the flag';
         if (stimWrap) {
           stimWrap.innerHTML = `
             <div class="pie-circle pie-md" style="background:${buildConicGradient(target.colors)};"></div>
