@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
 <meta name="theme-color" content="#060d1c" />
-<title>VexilloPie v1.32.00</title>
+<title>VexilloPie v1.34.00</title>
 <style>
   /* ==========================================================================
-     VEXILLOPIE v1.32.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
+     VEXILLOPIE v1.34.00 — FLUID PHONE SCREEN, NOTCH & WEBVIEW STYLESHEET
      ========================================================================== */
   :root {
     --bg-0: #060d1c;
@@ -572,6 +572,30 @@
     background: rgba(16, 185, 129, 0.14);
   }
 
+  .compare-caption {
+    font-size: clamp(0.84rem, 2.8vw, 1.04rem);
+    font-weight: 850;
+    line-height: 1.2;
+    text-align: center;
+    max-width: 100%;
+    transition: color 0.16s ease, transform 0.16s ease;
+  }
+
+  .compare-caption.revealed {
+    font-size: clamp(0.9rem, 3.1vw, 1.12rem);
+    padding: 2px 6px;
+    border-radius: 8px;
+  }
+
+  .compare-slot.correct-pick .compare-caption.revealed,
+  .compare-slot.reveal-correct .compare-caption.revealed {
+    color: var(--ok-text);
+  }
+
+  .compare-slot.wrong-pick .compare-caption.revealed {
+    color: var(--bad-text);
+  }
+
   /* 100% larger pie baseline dynamically clamped against width & remaining stage height */
   .pie-circle {
     position: relative;
@@ -708,14 +732,30 @@
 
   .clue-box {
     width: 100%;
-    background: rgba(8, 18, 38, 0.82);
-    border: 1px solid rgba(148, 184, 255, 0.2);
+    background: rgba(8, 18, 38, 0.9);
+    border: 1px solid rgba(125, 211, 252, 0.34);
     border-radius: var(--radius-sm);
-    padding: clamp(6px, 1.5vw, 9px) clamp(8px, 2.2vw, 11px);
-    font-size: clamp(0.68rem, 2.2cqi, 0.82rem);
+    padding: clamp(9px, 2.2vw, 14px) clamp(10px, 2.6vw, 16px);
+    font-size: clamp(1.08rem, 4.1vw, 1.48rem);
+    font-weight: 800;
     line-height: 1.32;
-    color: #e2e8f0;
+    letter-spacing: -0.01em;
+    color: #ffffff;
     text-align: center;
+    text-wrap: balance;
+  }
+
+  .clue-box .clue-region {
+    color: #7dd3fc;
+    font-weight: 850;
+  }
+
+  .peel-clue-text {
+    font-size: clamp(0.96rem, 3.5vw, 1.24rem);
+    font-weight: 800;
+    line-height: 1.28;
+    color: #ffffff;
+    text-wrap: balance;
   }
 
   /* STRICT 2x2 ANSWER GRID */
@@ -1214,6 +1254,13 @@
     :root {
       --stage-gap: 4px;
     }
+    .clue-box {
+      font-size: clamp(0.92rem, 2.6vw, 1.14rem);
+      padding: 6px 10px;
+    }
+    .peel-clue-text {
+      font-size: clamp(0.84rem, 2.3vw, 1.02rem);
+    }
     .hero-sub,
     .mode-sub {
       display: none;
@@ -1315,6 +1362,14 @@
       min-height: 38px;
       padding: 4px 8px 4px 18px;
     }
+    .clue-box {
+      padding: 6px 10px;
+      font-size: clamp(0.86rem, 2.6vw, 1.04rem);
+      line-height: 1.24;
+    }
+    .clue-box .clue-region {
+      font-size: clamp(0.76rem, 2.2vw, 0.92rem);
+    }
     .splash-canvas-wrap {
       min-height: 110px;
     }
@@ -1332,7 +1387,7 @@
       <span class="brand-title">VexilloPie</span>
     </div>
     <div class="top-right">
-      <span class="status-badge" id="topBadge">v1.32.00</span>
+      <span class="status-badge" id="topBadge">v1.34.00</span>
       <button type="button" class="icon-btn" id="burgerBtn" aria-label="Open Menu">
         <span class="burger-lines"><span></span><span></span><span></span></span>
       </button>
@@ -2110,7 +2165,7 @@
   /* ==========================================================================
      6. STATE, ANTI-REPETITION SHUFFLE DECKS & DIFFICULTY-SCALED DISTRACTORS
      ========================================================================== */
-  const STATE_KEY = 'vexillopie_v13200_state';
+  const STATE_KEY = 'vexillopie_v13400_state';
   const MODES = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL', 'DAILY', 'WEAK'];
   const DIFF_CONFIG = {
     EASY: { label: 'Easy', points: 100, hintCost: 15, maxHints: 3, showFlagThumbInPill: true, lookalikes: 1 },
@@ -2513,11 +2568,16 @@
   }
 
   function getEffectiveRoundMode(sessionMode, idx) {
-    if (sessionMode === 'DAILY') {
+    if (sessionMode === 'DAILY' || sessionMode === 'WEAK') {
       const cycle = ['PIE2FLAG', 'FLAG2PIE', 'COMPARE', 'PEEL'];
       return cycle[idx % cycle.length];
     }
     return sessionMode;
+  }
+
+  function formatClueMarkup(flag) {
+    if (!flag) return '';
+    return `${flag.clue} • <span class="clue-region">Region: ${flag.region}</span>`;
   }
 
   function setupRound(idx) {
@@ -2569,19 +2629,19 @@
         roundState.options = [];
 
         if (stimWrap) {
-        stimWrap.innerHTML = `
-          <div class="clue-box">${target.clue} • Region: ${target.region}</div>
-          <div class="compare-pair">
-            ${pair.map((item, sIdx) => `
-              <button type="button" class="compare-slot" data-compare-id="${item.id}">
-                <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(item.colors)};"></div>
-                <strong style="font-size:0.78rem;">Pie ${sIdx === 0 ? 'A' : 'B'}</strong>
-                ${renderHexPillsHtml(item, -1)}
-              </button>
-            `).join('')}
-          </div>
-        `;
-        stimWrap.querySelectorAll('.compare-slot').forEach((btn) => {
+          stimWrap.innerHTML = `
+            <div class="clue-box">${formatClueMarkup(target)}</div>
+            <div class="compare-pair">
+              ${pair.map((item, sIdx) => `
+                <button type="button" class="compare-slot" data-compare-id="${item.id}" data-compare-slot="${sIdx === 0 ? 'A' : 'B'}">
+                  <div class="pie-circle pie-md" style="width:min(144px,36vw);height:min(144px,36vw);max-height:22dvh;background:${buildConicGradient(item.colors)};"></div>
+                  <strong class="compare-caption" data-compare-caption>Pie ${sIdx === 0 ? 'A' : 'B'}</strong>
+                  ${renderHexPillsHtml(item, -1)}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          stimWrap.querySelectorAll('.compare-slot').forEach((btn) => {
             btn.addEventListener('click', () => handleAnswerSubmit(btn.getAttribute('data-compare-id'), btn));
           });
         }
@@ -2614,7 +2674,7 @@
             <div class="flag-frame stim" style="position:relative;">
               <img src="${getFlagImageSource(target)}" alt="Peel target" />
               <div class="peel-veil" id="peelVeil">
-                <span style="font-size:0.74rem;font-weight:750;">${target.clue}</span>
+                <span class="peel-clue-text">${target.clue}</span>
                 <button type="button" class="peel-btn" id="peelRevealBtn">Peel Veil (-15 pts)</button>
               </div>
             </div>
@@ -2716,14 +2776,32 @@
       }
 
       if (roundState.comparePair) {
+        const slotNames = {};
         document.querySelectorAll('.compare-slot').forEach((slot) => {
+          slot.disabled = true;
           const cId = slot.getAttribute('data-compare-id');
-          if (cId === target.id) {
+          const slotTag = slot.getAttribute('data-compare-slot') || '';
+          const slotFlag = FLAG_BY_ID.get(cId);
+          const capEl = slot.querySelector('[data-compare-caption]');
+          const isMatch = cId === target.id;
+          if (isMatch) {
             slot.classList.add(isCorrect && slot === clickedEl ? 'correct-pick' : 'reveal-correct');
           } else if (slot === clickedEl && !isCorrect) {
             slot.classList.add('wrong-pick');
           }
+          if (slotFlag) {
+            slotNames[slotTag] = slotFlag.name;
+            if (capEl) {
+              capEl.classList.add('revealed');
+              capEl.textContent = `${isMatch ? '✓' : '✕'} Pie ${slotTag}: ${slotFlag.name}`;
+            }
+          }
         });
+        const nameA = slotNames.A || (roundState.comparePair[0] && roundState.comparePair[0].name) || '';
+        const nameB = slotNames.B || (roundState.comparePair[1] && roundState.comparePair[1].name) || '';
+        if (nameA && nameB) {
+          showToast2s(`Pie A: ${nameA} • Pie B: ${nameB}`);
+        }
       } else {
         document.querySelectorAll('.ans-pill').forEach((pill) => {
           pill.disabled = true;
